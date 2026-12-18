@@ -629,3 +629,6 @@ html[data-theme="light"] .stage-status{background:rgba(255,255,255,.82);border-c
 .plan-wrap{width:100%;max-width:1180px;margin-inline:auto}
 .plan-svg{width:100%;height:min(64vh,640px);max-height:none}
 @media (max-width:760px){.plan-svg{height:46vh}}
+
+/* grid column must be definite so the plan can fill the frame */
+.plan-sticky{grid-template-columns:minmax(0,1fr)}

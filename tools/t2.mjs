@@ -1,0 +1,22 @@
+import puppeteer from 'puppeteer-core';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage','--hide-scrollbars']});
+const p=await b.newPage();
+await p.setViewport({width:1440,height:900});
+await p.goto('https://express-hitech.vercel.app/demo/b',{waitUntil:'networkidle2'});
+await new Promise(r=>setTimeout(r,1500));
+await p.evaluate(()=>{const hs=[...document.querySelectorAll('.hotspot')]; hs.forEach((h,i)=>{ if(i!==1) h.click(); });});
+await new Promise(r=>setTimeout(r,1600));
+const st=await p.evaluate(()=>({pressed:[...document.querySelectorAll('.hotspot')].map(h=>h.getAttribute('aria-pressed')),
+  rects:[...document.querySelectorAll('.screen-rect')].map(e=>{const r=e.getBoundingClientRect(); return [Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height),getComputedStyle(e).opacity];})}));
+console.log(JSON.stringify(st));
+await p.screenshot({path:'/downloads/shots/b3-1440.png'});
+const q=await b.newPage();
+await q.setViewport({width:1440,height:900});
+await q.goto('https://express-hitech.vercel.app/demo/c',{waitUntil:'networkidle2'});
+await new Promise(r=>setTimeout(r,1500));
+const box=await q.evaluate(()=>{const el=document.querySelector('.plan-stage');const r=el.getBoundingClientRect();return {top:r.top+window.scrollY,h:r.height,vh:window.innerHeight};});
+await q.evaluate((y)=>window.scrollTo(0,y), box.top+(box.h-box.vh)*0.42);
+await new Promise(r=>setTimeout(r,1400));
+console.log(JSON.stringify(await q.evaluate(()=>{const s=document.querySelector('.plan-svg');const r=s.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)];})));
+await q.screenshot({path:'/downloads/shots/c3-1440.png'});
+await b.close();
