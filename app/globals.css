@@ -754,7 +754,7 @@ html[dir="ltr"] .switch-row[aria-checked="true"] .sw-knob{transform:translateX(1
 /* phones: the photo keeps its own width, controls sit under it, nothing is cropped away */
 @media (max-width:900px){
   .photo-stage{height:auto;display:flex;flex-direction:column}
-  .photo-box{position:relative;left:auto;top:auto;transform:none;width:100%!important;height:auto}
-  .photo-box .photo-img{height:auto;object-fit:contain}
+  .photo-box{position:relative;left:auto;top:auto;transform:none;width:100%!important;height:auto!important;aspect-ratio:auto!important}
+  .photo-box .photo-img{height:auto;width:100%;object-fit:contain;display:block}
   .panel{position:relative;left:auto;bottom:auto;transform:none;width:calc(100vw - 14px);margin:10px auto 14px}
 }

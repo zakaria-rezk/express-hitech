@@ -35,7 +35,7 @@ const ROOMS: Room[] = [
     spots: [
       { d: 'lights', x: 0.485, y: 0.515 },
       { d: 'screen', x: 0.045, y: 0.22, w: 0.10, h: 0.17 },
-      { d: 'security', x: 0.674, y: 0.45 },
+      { d: 'security', x: 0.674, y: 0.47 },
     ],
   },
   {
@@ -43,7 +43,7 @@ const ROOMS: Room[] = [
     defaults: { lights: true, ac: false, blinds: false, screen: false, security: true },
     spots: [
       { d: 'blinds', x: 0.0, y: 0.0, w: 0.155, h: 0.62 },
-      { d: 'lights', x: 0.40, y: 0.10 },
+      { d: 'lights', x: 0.60, y: 0.10 },
     ],
   },
   {
