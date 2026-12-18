@@ -77,6 +77,16 @@ function makeTiles() {
   }, [2.5, 2.5]);
 }
 
+function makeGroundPale() {
+  return canvasTex(512, 512, (ctx) => {
+    const g = ctx.createRadialGradient(256, 220, 40, 256, 256, 330);
+    g.addColorStop(0, '#F3EFE6');
+    g.addColorStop(0.6, '#E8E3D8');
+    g.addColorStop(1, '#DCD6C9');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 512);
+  });
+}
+
 function makeGround() {
   return canvasTex(512, 512, (ctx) => {
     const g = ctx.createRadialGradient(256, 220, 40, 256, 256, 330);
@@ -356,12 +366,21 @@ function CameraPath({ progress }: { progress: React.RefObject<number> }) {
   const { camera } = useThree();
   const pos = useMemo(() => new THREE.Vector3(), []);
   const tgt = useMemo(() => new THREE.Vector3(), []);
-  useFrame(() => {
+  const look = useMemo(() => new THREE.Vector3(0, 1, 0), []);
+  const last = useRef<number | null>(null);
+  const first = useRef(true);
+  useFrame((_, dt) => {
     const p = Math.min(1, Math.max(0, progress.current ?? 0));
     CAM_POS.getPointAt(p, pos);
     CAM_TGT.getPointAt(p, tgt);
-    camera.position.lerp(pos, 0.18);
-    camera.lookAt(tgt);
+    const jumped = last.current === null || Math.abs(p - last.current) > 0.08;
+    last.current = p;
+    const snap = first.current || jumped;
+    first.current = false;
+    const k = snap ? 1 : 1 - Math.exp(-7 * Math.min(dt, 0.1));
+    camera.position.lerp(pos, k);
+    look.lerp(tgt, k);
+    camera.lookAt(look);
   });
   return null;
 }
@@ -384,6 +403,7 @@ function House({ scene, v, lowPower, theme, focus, onZone, lit }: { scene: Scene
   const planks = useMemo(makePlanks, []);
   const tiles = useMemo(makeTiles, []);
   const ground = useMemo(makeGround, []);
+  const groundPale = useMemo(makeGroundPale, []);
   const s = scenes[scene];
   const ambient = useRef<THREE.AmbientLight>(null);
   const sun = useRef<THREE.DirectionalLight>(null);
@@ -428,7 +448,7 @@ function House({ scene, v, lowPower, theme, focus, onZone, lit }: { scene: Scene
       <spotLight position={[-7, 7, -6]} angle={0.7} penumbra={1} intensity={theme === 'light' ? 10 : 20} color={theme === 'light' ? '#FFF6E8' : '#A9BEE0'} distance={30} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.4, 0]}>
         <planeGeometry args={[60, 60]} />
-        <meshBasicMaterial map={ground} color={theme === 'light' ? '#FFFFFF' : '#FFFFFF'} toneMapped={false} />
+        <meshBasicMaterial map={(theme === 'light' ? groundPale : ground) as THREE.Texture} toneMapped={false} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.39, 0]} scale={[13, 11, 1]}>
         <planeGeometry args={[1, 1]} />
