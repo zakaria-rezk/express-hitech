@@ -53,3 +53,7 @@ photograph of their shopfront, supplied by the client. Not licensed for reuse el
 | `public/photos/stage-living-900.jpg` | 900px derivative of `stage-living.jpg`, served to phones | derived in-repo (same Pexels source) |
 | `public/devices/p33693581.jpg` | Retail card: audio and systems | https://www.pexels.com/photo/radiotehnika-s-20n-stereo-speakers-on-wooden-surface-33693581/ |
 | `public/devices/p28771661.jpg` | Retail card: audio and systems | https://www.pexels.com/photo/vintage-stereo-system-with-speakers-28771661/ |
+
+## Fonts
+
+Amiri and IBM Plex Sans Arabic are licensed under the SIL Open Font License 1.1, which permits subsetting and commercial use. The files in `public/fonts/` are subsets made in-repo with fontTools (pyftsubset) from the Google Fonts builds next/font had already downloaded, reduced to the glyphs the two pages actually render, with the Arabic shaping features (ccmp, locl, mark, mkmk, rlig, init, medi, fina, isol, liga, calt) kept. Latin ranges are merged into the same files so a Latin word inside Arabic text still sets in the same face. Source families: Amiri (400, 700), IBM Plex Sans Arabic (400, 500, 600). Fraunces and Inter are loaded through next/font/google for Latin text and are not preloaded.
