@@ -28,7 +28,10 @@ export default function Demo({ locale }: Props) {
     shade: scenes[initialScene].shade,
     audio: scenes[initialScene].audio,
     day: scenes[initialScene].day,
+    screen: 0,
+    climate: 1,
   });
+  const [manual, setManual] = useState<string | null>(null);
   const num = useRef({ light: scenes[initialScene].light, shade: scenes[initialScene].shade, audio: scenes[initialScene].audio });
   const cells = useRef<Record<'light' | 'shade' | 'audio', HTMLSpanElement | null>>({ light: null, shade: null, audio: null });
   const first = useRef(true);
@@ -71,6 +74,13 @@ export default function Demo({ locale }: Props) {
     return () => window.removeEventListener('eh-theme', onChange);
   }, []);
 
+  const paintNumbers = useCallback(() => {
+    const { light, shade, audio } = num.current;
+    if (cells.current.light) cells.current.light.textContent = pct(light);
+    if (cells.current.shade) cells.current.shade.textContent = pct(shade);
+    if (cells.current.audio) cells.current.audio.textContent = pct(audio);
+  }, []);
+
   /* choreograph the scene */
   useEffect(() => {
     const s = scenes[scene];
@@ -78,20 +88,43 @@ export default function Demo({ locale }: Props) {
     const dur = reduced || first.current ? 0 : 1.25;
     first.current = false;
     const tl = gsap.timeline();
-    tl.to(anim.current, { light: s.light, shade: s.shade, audio: s.audio, day: s.day, duration: dur, ease: 'power2.inOut' }, 0);
+    setManual(null);
+    const screen = scene === 'cinema' ? 1 : 0;
+    const climate = scene === 'away' ? 0 : 1;
+    tl.to(anim.current, { light: s.light, shade: s.shade, audio: s.audio, day: s.day, screen, climate, duration: dur, ease: 'power2.inOut' }, 0);
     tl.to(num.current, {
       light: s.light, shade: s.shade, audio: s.audio, duration: dur, ease: 'power2.inOut',
-      onUpdate: () => {
-        const { light, shade, audio } = num.current;
-        if (cells.current.light) cells.current.light.textContent = pct(light);
-        if (cells.current.shade) cells.current.shade.textContent = pct(shade);
-        if (cells.current.audio) cells.current.audio.textContent = pct(audio);
-      },
+      onUpdate: paintNumbers,
     }, 0);
     document.documentElement.style.setProperty('--amb-1', s.amb1);
     document.documentElement.style.setProperty('--amb-2', s.amb2);
     return () => { tl.kill(); };
-  }, [scene]);
+  }, [scene, paintNumbers]);
+
+  const onPart = useCallback((part: 'lamp' | 'blinds' | 'tv' | 'ac') => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const dur = reduced ? 0 : 0.9;
+    const a = anim.current;
+    if (part === 'lamp') {
+      const on = a.light < 0.2;
+      gsap.to(a, { light: on ? 0.8 : 0, duration: dur, ease: 'power2.inOut' });
+      gsap.to(num.current, { light: on ? 0.8 : 0, duration: dur, onUpdate: paintNumbers });
+      setManual(on ? t.parts.lampOn : t.parts.lampOff);
+    } else if (part === 'blinds') {
+      const close = a.shade < 0.5;
+      gsap.to(a, { shade: close ? 0.92 : 0.08, duration: dur, ease: 'power2.inOut' });
+      gsap.to(num.current, { shade: close ? 0.92 : 0.08, duration: dur, onUpdate: paintNumbers });
+      setManual(close ? t.parts.blindsClosed : t.parts.blindsOpen);
+    } else if (part === 'tv') {
+      const on = a.screen < 0.5;
+      gsap.to(a, { screen: on ? 1 : 0, duration: dur, ease: 'power2.inOut' });
+      setManual(on ? t.parts.tvOn : t.parts.tvOff);
+    } else {
+      const on = a.climate < 0.5;
+      gsap.to(a, { climate: on ? 1 : 0, duration: dur, ease: 'power2.inOut' });
+      setManual(on ? t.parts.acOn : t.parts.acOff);
+    }
+  }, [t, paintNumbers]);
 
   const pick = useCallback((group: 'room' | 'scene', dir: 1 | -1, current: string) => {
     const list: string[] = group === 'room' ? roomIds : sceneIds;
@@ -128,7 +161,7 @@ export default function Demo({ locale }: Props) {
 
         <div className="canvas-hold" ref={holdRef}>
           {inView && gl === 'ok' ? (
-            <Room3D room={room} scene={scene} v={anim} lowPower={lowPower} theme={theme} />
+            <Room3D room={room} scene={scene} v={anim} lowPower={lowPower} theme={theme} onPart={onPart} />
           ) : (
             <img className="poster" src={`/room-${scene}.jpg`} alt={t.fallback.replace('{scene}', t.scenes[scene])} width={1280} height={800} />
           )}
@@ -145,7 +178,7 @@ export default function Demo({ locale }: Props) {
         </div>
         <p className="status" aria-live="polite">
           <span className="status-dot" aria-hidden="true" />
-          <span>{status}</span>
+          <span>{manual ?? status}</span>
         </p>
       </div>
 
@@ -189,7 +222,7 @@ export default function Demo({ locale }: Props) {
             ))}
           </div>
         </div>
-        <p className="rail-foot">{t.hint}</p>
+        <p className="rail-foot">{t.tapHint}</p>
       </div>
     </div>
   );

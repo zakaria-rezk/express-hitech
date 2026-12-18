@@ -57,8 +57,7 @@ export function Process({ locale }: { locale: Locale }) {
 
 export function Devices({ locale }: { locale: Locale }) {
   const t = copy[locale].devices;
-  const c = copy[locale];
-  const wa = `https://wa.me/201212810004?text=${encodeURIComponent(t.waText)}`;
+  const wa = (text: string) => `https://wa.me/201212810004?text=${encodeURIComponent(text)}`;
   return (
     <section className="sec" id="devices" aria-labelledby="devices-title">
       <div className="wrap">
@@ -69,40 +68,57 @@ export function Devices({ locale }: { locale: Locale }) {
             <p className="lead sec-lead" data-reveal>{t.lead}</p>
           </div>
         </div>
-        <div className="dev-grid">
-          <div data-reveal>
-            <ul className="cats">
-              {t.cats.map((cat) => (
-                <li className="cat" key={cat.t}>
-                  <span className="cat-t">{cat.t}</span>
-                  <span className="cat-d">{cat.d}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="wa-note">{t.note}</p>
-          </div>
-          <div>
-            <figure className="dev-photo" data-reveal>
-              <img src="/brand/store.jpg" alt={locale === 'ar' ? 'فرع إكسبريس هاي تك في الكوثر بالغردقة' : 'The Express Hi-Tech shop in El Kawthar, Hurghada'} width={960} height={960} loading="lazy" />
-              <figcaption>{locale === 'ar' ? 'فرع الكوثر — الغردقة' : 'El Kawthar branch — Hurghada'}</figcaption>
-            </figure>
-            <div className="why-block" data-reveal>
-              <p className="why-title">{t.whyTitle}</p>
-              <ul className="why">
-                {t.why.map((w) => <li key={w}>{w}</li>)}
-              </ul>
-              <div className="wa-card">
-                <a className="btn-wa" href={wa} target="_blank" rel="noopener noreferrer">
-                  {t.wa}
-                  <span className="ar" aria-hidden="true">→</span>
-                </a>
-                <a className="btn-ghost" href={`tel:+201212810004`}>{t.call}</a>
-              </div>
-            </div>
-          </div>
+
+        <figure className="shop-figure" data-reveal>
+          <img
+            src="/brand/store.jpg"
+            alt={locale === 'ar' ? 'واجهة فرع إكسبريس هاي تك في الكوثر بالغردقة' : 'The Express Hi-Tech shopfront in El Kawthar, Hurghada'}
+            width={960}
+            height={960}
+            loading="lazy"
+          />
+          <figcaption>
+            <span>{t.photoCaption}</span>
+            <span className="shop-note">{t.photoNote}</span>
+          </figcaption>
+        </figure>
+
+        <ul className="cat-cards">
+          {t.cats.map((cat, i) => (
+            <li className="cat-card" key={cat.t} data-reveal>
+              <span className="cat-art" aria-hidden="true"><CatGlyph i={i} /></span>
+              <h3 className="cat-title">{cat.t}</h3>
+              <p className="cat-line">{cat.d}</p>
+              <a className="cat-ask" href={wa(cat.ask)} target="_blank" rel="noopener noreferrer">
+                {t.ask}
+                <span className="ar" aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <div className="brands" data-reveal>
+          <p className="brands-label">{t.brandsLabel}</p>
+          <ul className="brand-list">
+            {t.brands.map((b) => <li key={b}>{b}</li>)}
+          </ul>
+          <p className="wa-note">{t.note}</p>
         </div>
       </div>
     </section>
+  );
+}
+
+function CatGlyph({ i }: { i: number }) {
+  const s = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.1, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  return (
+    <svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true">
+      {i === 0 && (<><rect x="15" y="8" width="18" height="32" rx="2.5" {...s} /><line x1="21" y1="35" x2="27" y2="35" {...s} /><line x1="15" y1="13" x2="33" y2="13" {...s} /></>)}
+      {i === 1 && (<><rect x="8" y="12" width="32" height="20" rx="1.5" {...s} /><path d="M6 36h36l-3-4H9z" {...s} /><line x1="24" y1="18" x2="24" y2="26" {...s} /></>)}
+      {i === 2 && (<><rect x="10" y="26" width="28" height="9" rx="1.5" {...s} /><line x1="16" y1="26" x2="16" y2="20" {...s} /><line x1="24" y1="26" x2="24" y2="17" {...s} /><line x1="32" y1="26" x2="32" y2="22" {...s} /><circle cx="16" cy="19" r="1.4" {...s} /><circle cx="24" cy="16" r="1.4" {...s} /><circle cx="32" cy="21" r="1.4" {...s} /></>)}
+      {i === 3 && (<><path d="M12 22a12 12 0 0 1 24 0" {...s} /><rect x="9" y="22" width="6" height="10" rx="1.5" {...s} /><rect x="33" y="22" width="6" height="10" rx="1.5" {...s} /><path d="M18 34h12" {...s} /></>)}
+      {i === 4 && (<><path d="M24 12a4 4 0 0 1 4 4v10a4 4 0 0 1-8 0V16a4 4 0 0 1 4-4Z" {...s} /><path d="M15 25a9 9 0 0 0 18 0" {...s} /><line x1="24" y1="34" x2="24" y2="39" {...s} /></>)}
+    </svg>
   );
 }
 
