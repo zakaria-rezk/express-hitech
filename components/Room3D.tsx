@@ -98,22 +98,52 @@ function Blinds({ v, width, height, top, z }: { v: React.RefObject<AnimValues>; 
 
 function WindowWall({ v, sky, theme }: { v: React.RefObject<AnimValues>; sky: [string, string]; theme: Theme }) {
   const p = pal(theme);
+  const skyTex = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 8; c.height = 256;
+    const ctx = c.getContext('2d') as CanvasRenderingContext2D;
+    const g = ctx.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0, sky[0]);
+    g.addColorStop(0.66, sky[1]);
+    g.addColorStop(1, sky[1]);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 8, 256);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }, [sky]);
+
   return (
     <group position={[0, 0, -2.3]}>
-      {/* wall around a real opening: x -0.85..1.55, y 0.95..2.45 */}
       <mesh position={[-1.925, 1.5, 0]} receiveShadow><boxGeometry args={[2.15, 3, 0.12]} /><meshStandardMaterial color={p.wall} roughness={0.95} /></mesh>
       <mesh position={[2.275, 1.5, 0]} receiveShadow><boxGeometry args={[1.45, 3, 0.12]} /><meshStandardMaterial color={p.wall} roughness={0.95} /></mesh>
       <mesh position={[0.35, 0.475, 0]} receiveShadow><boxGeometry args={[2.4, 0.95, 0.12]} /><meshStandardMaterial color={p.wall} roughness={0.95} /></mesh>
       <mesh position={[0.35, 2.725, 0]} receiveShadow><boxGeometry args={[2.4, 0.55, 0.12]} /><meshStandardMaterial color={p.wall} roughness={0.95} /></mesh>
-      {/* sky beyond */}
-      <mesh position={[0.35, 1.7, -0.9]}><planeGeometry args={[9, 5]} /><meshBasicMaterial color={sky[1]} toneMapped={false} /></mesh>
-      <mesh position={[0.35, 1.7, -0.6]}><planeGeometry args={[9, 5]} /><meshBasicMaterial color={sky[0]} toneMapped={false} /></mesh>
-      {/* frame */}
+
+      <mesh position={[0.35, 1.9, -0.95]}>
+        <planeGeometry args={[10, 6]} />
+        <meshBasicMaterial map={skyTex} toneMapped={false} />
+      </mesh>
+      <group position={[0.35, 0, -0.8]}>
+        <mesh position={[-0.95, 1.16, 0]}><boxGeometry args={[0.72, 0.46, 0.02]} /><meshBasicMaterial color="#151021" /></mesh>
+        <mesh position={[0.95, 1.08, 0]}><boxGeometry args={[0.9, 0.3, 0.02]} /><meshBasicMaterial color="#151021" /></mesh>
+        <mesh position={[0.05, 1.0, 0]}><boxGeometry args={[1.3, 0.12, 0.02]} /><meshBasicMaterial color="#1C1529" /></mesh>
+      </group>
+
       <mesh position={[0.35, 0.93, 0.02]}><boxGeometry args={[2.5, 0.05, 0.12]} /><meshStandardMaterial color="#2C2C4C" roughness={0.6} /></mesh>
       <mesh position={[0.35, 2.47, 0.02]}><boxGeometry args={[2.5, 0.05, 0.12]} /><meshStandardMaterial color="#2C2C4C" roughness={0.6} /></mesh>
       <mesh position={[-0.87, 1.7, 0.02]}><boxGeometry args={[0.05, 1.6, 0.12]} /><meshStandardMaterial color="#2C2C4C" roughness={0.6} /></mesh>
       <mesh position={[1.57, 1.7, 0.02]}><boxGeometry args={[0.05, 1.6, 0.12]} /><meshStandardMaterial color="#2C2C4C" roughness={0.6} /></mesh>
       <mesh position={[0.35, 1.7, 0.02]}><boxGeometry args={[0.04, 1.58, 0.09]} /><meshStandardMaterial color="#2C2C4C" roughness={0.6} /></mesh>
+
+      <mesh position={[0.35, 1.7, 0.038]}>
+        <planeGeometry args={[2.36, 1.46]} />
+        <meshStandardMaterial color="#CFE0EA" transparent opacity={0.1} roughness={0.05} metalness={0.35} depthWrite={false} />
+      </mesh>
+      <mesh position={[0.35, 1.7, 0.05]} rotation={[0, 0, -0.62]}>
+        <planeGeometry args={[0.3, 2.2]} />
+        <meshBasicMaterial color="#FFFFFF" transparent opacity={0.05} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+      </mesh>
+
       <group position={[0.35, 0, 0.02]}>
         <Blinds v={v} width={2.34} height={1.44} top={2.42} z={0.05} />
       </group>
@@ -140,23 +170,31 @@ function Shell({ v, sky, theme, children }: { v: React.RefObject<AnimValues>; sk
 /* ---------------- lights ---------------- */
 function CeilingSpots({ v }: { v: React.RefObject<AnimValues> }) {
   const mats = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
+  const halos = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
   const p1 = useRef<THREE.PointLight>(null);
   const p2 = useRef<THREE.PointLight>(null);
   const spots: [number, number][] = [[-1.4, -0.9], [1.5, -0.9], [-1.4, 1.1], [1.5, 1.1]];
   useFrame((_, dt) => {
     const d = Math.min(dt, 0.05);
     const l = v.current?.light ?? 0;
-    mats.current.forEach((m) => { if (m) m.emissiveIntensity = damp(m.emissiveIntensity, 0.12 + l * 2.6, 5, d); });
+    mats.current.forEach((m) => { if (m) m.emissiveIntensity = damp(m.emissiveIntensity, 0.08 + l * 7, 5, d); });
+    halos.current.forEach((m) => { if (m) m.opacity = damp(m.opacity, l * 0.17, 5, d); });
     if (p1.current) p1.current.intensity = damp(p1.current.intensity, l * 30, 5, d);
     if (p2.current) p2.current.intensity = damp(p2.current.intensity, l * 22, 5, d);
   });
   return (
     <group>
       {spots.map(([x, z], i) => (
-        <mesh key={i} position={[x, 2.94, z]} rotation={[Math.PI / 2, 0, 0]}>
-          <circleGeometry args={[0.13, 18]} />
-          <meshStandardMaterial ref={(m) => { mats.current[i] = m; }} color="#1E160C" emissive="#FFC98A" emissiveIntensity={0.1} toneMapped={false} />
-        </mesh>
+        <group key={i} position={[x, 2.94, z]}>
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <circleGeometry args={[0.13, 18]} />
+            <meshStandardMaterial ref={(m) => { mats.current[i] = m; }} color="#1E160C" emissive="#FFDCAE" emissiveIntensity={0.1} toneMapped={false} />
+          </mesh>
+          <mesh position={[0, -0.16, 0]}>
+            <cylinderGeometry args={[0.06, 0.42, 0.3, 16, 1, true]} />
+            <meshBasicMaterial ref={(m) => { halos.current[i] = m; }} color="#FFD2A0" transparent opacity={0} blending={THREE.AdditiveBlending} side={THREE.DoubleSide} depthWrite={false} toneMapped={false} />
+          </mesh>
+        </group>
       ))}
       <pointLight ref={p1} position={[-0.4, 2.6, 0]} color="#FFD2A0" intensity={0} distance={7} decay={2} />
       <pointLight ref={p2} position={[1.6, 2.6, 0.6]} color="#FFC489" intensity={0} distance={6} decay={2} visible={false} />
@@ -239,6 +277,56 @@ function TV({ v, on }: { v: React.RefObject<AnimValues>; on: boolean }) {
       <mesh position={[0, 0, 0.03]}><planeGeometry args={[1.44, 0.8]} /><meshStandardMaterial ref={screen} color="#0A1024" emissive="#88ADFF" emissiveIntensity={0.02} toneMapped={false} /></mesh>
       <pointLight ref={glow} color="#8FB2FF" intensity={0} distance={5} decay={2} position={[0, 0, 0.6]} />
     </group>
+  );
+}
+
+function LightPatch({ v }: { v: React.RefObject<AnimValues> }) {
+  const tex = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d') as CanvasRenderingContext2D;
+    const g = ctx.createRadialGradient(128, 128, 8, 128, 128, 148);
+    g.addColorStop(0, 'rgba(255,231,192,0.95)');
+    g.addColorStop(0.5, 'rgba(255,216,164,0.42)');
+    g.addColorStop(1, 'rgba(255,208,150,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  }, []);
+  const m = useRef<THREE.MeshBasicMaterial>(null);
+  useFrame((_, dt) => {
+    const d = Math.min(dt, 0.05);
+    if (m.current) m.current.opacity = damp(m.current.opacity, (v.current?.day ?? 0) * 0.6, 3, d);
+  });
+  return (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.35, 0.024, 0.75]} scale={[3.4, 2.7, 1]}>
+      <planeGeometry args={[1, 1]} />
+      <meshBasicMaterial ref={m} map={tex} transparent opacity={0} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+    </mesh>
+  );
+}
+
+function LampPool({ v, x, z }: { v: React.RefObject<AnimValues>; x: number; z: number }) {
+  const tex = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 128;
+    const ctx = c.getContext('2d') as CanvasRenderingContext2D;
+    const g = ctx.createRadialGradient(64, 64, 2, 64, 64, 62);
+    g.addColorStop(0, 'rgba(255,205,150,0.85)');
+    g.addColorStop(0.55, 'rgba(255,190,130,0.3)');
+    g.addColorStop(1, 'rgba(255,180,120,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  }, []);
+  const m = useRef<THREE.MeshBasicMaterial>(null);
+  useFrame((_, dt) => {
+    const d = Math.min(dt, 0.05);
+    if (m.current) m.current.opacity = damp(m.current.opacity, (v.current?.light ?? 0) * 0.55, 4, d);
+  });
+  return (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.02, z]} scale={[2.2, 2.2, 1]}>
+      <planeGeometry args={[1, 1]} />
+      <meshBasicMaterial ref={m} map={tex} transparent opacity={0} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+    </mesh>
   );
 }
 
@@ -351,7 +439,7 @@ function Room({ room, scene, v, lowPower, theme }: { room: RoomId; scene: SceneI
     const light = v.current?.light ?? 0;
     if (ambient.current) ambient.current.intensity = damp(ambient.current.intensity, pal(theme).amb + day * 0.95 + light * 0.62, 3, d);
     if (sun.current) {
-      sun.current.intensity = damp(sun.current.intensity, day * 4.6, 3, d);
+      sun.current.intensity = damp(sun.current.intensity, day * 5.4, 3, d);
       sun.current.color.lerp(sunCol, Math.min(1, d * 3));
     }
   });
@@ -362,7 +450,7 @@ function Room({ room, scene, v, lowPower, theme }: { room: RoomId; scene: SceneI
       <hemisphereLight args={[s.sky2, theme === 'light' ? '#8A7A66' : '#2A221A', theme === 'light' ? 0.9 : 0.6]} />
       <directionalLight
         ref={sun}
-        position={[0.6, 3.4, -6]}
+        position={[0.35, 2.6, -5.6]}
         intensity={2}
         color={s.sky2}
         castShadow={!lowPower}
@@ -378,9 +466,9 @@ function Room({ room, scene, v, lowPower, theme }: { room: RoomId; scene: SceneI
       />
       {room === 'terrace' ? <Terrace v={v} /> : (
         <Shell v={v} sky={[s.sky1, s.sky2]} theme={theme}>
-          {room === 'living' && (<><Sofa /><CoffeeTable /><TV v={v} on={scene === 'cinema'} /><FloorLamp v={v} x={-1.85} z={1.75} /><Plant x={2.35} z={-1.5} s={1.15} /><Plant x={-2.55} z={-1.7} s={0.9} /><CeilingSpots v={v} /><Art /></>)}
-          {room === 'bedroom' && (<><Bed v={v} /><FloorLamp v={v} x={-2.1} z={1.7} scale={0.9} /><Plant x={2.5} z={1.7} s={1} /><CeilingSpots v={v} /></>)}
-          {room === 'kitchen' && (<><Kitchen /><FloorLamp v={v} x={-2.35} z={0.9} scale={0.85} /><CeilingSpots v={v} /></>)}
+          {room === 'living' && (<><LightPatch v={v} /><LampPool v={v} x={-1.85} z={1.75} /><Sofa /><CoffeeTable /><TV v={v} on={scene === 'cinema'} /><FloorLamp v={v} x={-1.85} z={1.75} /><Plant x={2.35} z={-1.5} s={1.15} /><Plant x={-2.55} z={-1.7} s={0.9} /><CeilingSpots v={v} /><Art /></>)}
+          {room === 'bedroom' && (<><LightPatch v={v} /><LampPool v={v} x={-2.1} z={1.7} /><Bed v={v} /><FloorLamp v={v} x={-2.1} z={1.7} scale={0.9} /><Plant x={2.5} z={1.7} s={1} /><CeilingSpots v={v} /></>)}
+          {room === 'kitchen' && (<><LightPatch v={v} /><LampPool v={v} x={-2.35} z={0.9} /><Kitchen /><FloorLamp v={v} x={-2.35} z={0.9} scale={0.85} /><CeilingSpots v={v} /></>)}
         </Shell>
       )}
     </>

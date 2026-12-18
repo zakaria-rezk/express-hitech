@@ -1,0 +1,10 @@
+import puppeteer from 'puppeteer-core';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader','--hide-scrollbars']});
+const p=await b.newPage();
+await p.setViewport({width:1440,height:900,deviceScaleFactor:1});
+await p.goto('https://express-hitech.vercel.app/',{waitUntil:'networkidle2',timeout:40000});
+await p.evaluate(()=>document.querySelector('#home').scrollIntoView({block:'center'}));
+await new Promise(r=>setTimeout(r,5000));
+const m=await p.evaluate(async()=>{let n=0;const t0=performance.now();await new Promise(r=>{const l=()=>{n++;if(performance.now()-t0<3000)requestAnimationFrame(l);else r();};requestAnimationFrame(l);});return {fps:+(n/((performance.now()-t0)/1000)).toFixed(1),gl:(()=>{const c=document.querySelector('.canvas-hold canvas');const g=c&&(c.getContext('webgl2')||c.getContext('webgl'));const d=g&&g.getExtension('WEBGL_debug_renderer_info');return d?g.getParameter(d.UNMASKED_RENDERER_WEBGL):'n/a';})()};});
+console.log(JSON.stringify(m));
+await b.close();

@@ -219,9 +219,12 @@ html[lang="ar"] .sec-head .sec-label{letter-spacing:0;text-transform:none;font-s
 .canvas-hold canvas{width:100%!important;height:100%!important;touch-action:pan-y}
 .canvas-hold .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s var(--ease)}
 .canvas-hold .hint{
-  position:absolute;inset-inline-end:12px;bottom:10px;font-size:.7rem;letter-spacing:.08em;
-  color:var(--mute);text-transform:uppercase;pointer-events:none;
+  position:absolute;inset-inline-start:14px;top:12px;font-size:.7rem;letter-spacing:.06em;
+  color:rgba(243,238,230,.72);text-transform:uppercase;pointer-events:none;
+  background:rgba(10,10,24,.55);padding:.28rem .55rem;border-radius:2px;
+  border:1px solid rgba(243,238,230,.14);backdrop-filter:blur(6px);line-height:1.4;
 }
+html[data-theme="light"] .canvas-hold .hint{color:rgba(25,25,53,.7);background:rgba(255,255,255,.6);border-color:rgba(25,25,53,.14)}
 html[lang="ar"] .canvas-hold .hint{letter-spacing:0;text-transform:none}
 .readouts{display:grid;grid-template-columns:repeat(3,1fr);border-block-start:1px solid var(--rule)}
 .ro{padding:.85rem 1rem;border-inline-end:1px solid var(--rule)}
