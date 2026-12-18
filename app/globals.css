@@ -770,3 +770,8 @@ html[dir="ltr"] .switch-row[aria-checked="true"] .sw-knob{transform:translateX(1
   backdrop-filter:saturate(.5) contrast(.9) brightness(.94);
 }
 .blinds-veil[data-on="true"]{opacity:1}
+
+/* category art: a real photograph fills the tile, the drawn mark stays for the rest */
+.cat-art{height:auto;aspect-ratio:16/10;overflow:hidden}
+.cat-art img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.92) contrast(.98)}
+.cat-art.has-photo{border-color:rgba(238,143,43,.22);background:#0d0d16}

@@ -55,6 +55,12 @@ export function Process({ locale }: { locale: Locale }) {
   );
 }
 
+// Category art: a real photograph where one exists for the category, otherwise the drawn mark.
+const CAT_PHOTO: Record<number, string> = {
+  0: '/devices/p16003905.jpg',
+  1: '/devices/p5240145.jpg',
+};
+
 export function Devices({ locale }: { locale: Locale }) {
   const t = copy[locale].devices;
   const wa = (text: string) => `https://wa.me/201212810004?text=${encodeURIComponent(text)}`;
@@ -86,7 +92,9 @@ export function Devices({ locale }: { locale: Locale }) {
         <ul className="cat-cards">
           {t.cats.map((cat, i) => (
             <li className="cat-card" key={cat.t} data-reveal>
-              <span className="cat-art" aria-hidden="true"><CatGlyph i={i} /></span>
+              <span className={`cat-art${CAT_PHOTO[i] ? ' has-photo' : ''}`} aria-hidden="true">
+                {CAT_PHOTO[i] ? <img src={CAT_PHOTO[i]} alt="" width={640} height={400} loading="lazy" /> : <CatGlyph i={i} />}
+              </span>
               <h3 className="cat-title">{cat.t}</h3>
               <p className="cat-line">{cat.d}</p>
               <a className="cat-ask" href={wa(cat.ask)} target="_blank" rel="noopener noreferrer">
