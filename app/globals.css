@@ -710,3 +710,10 @@ html[dir="ltr"] .switch-row[aria-checked="true"] .sw-knob{transform:translateX(1
 .panel .rooms{flex-direction:row!important;align-items:center}
 .panel{display:flex;flex-direction:column;gap:8px}
 .switches{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+
+/* mobile: let the photograph fill the height, crop the sides, keep anchoring */
+@media (max-width:900px){
+  .photo-stage{overflow:hidden}
+  .photo-box{width:auto!important;height:min(52vh,520px);max-height:none;flex:0 0 auto}
+  .panel{width:calc(100vw - 16px)}
+}
