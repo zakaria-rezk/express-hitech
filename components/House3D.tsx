@@ -378,7 +378,7 @@ function CameraPath({ progress }: { progress: React.RefObject<number> }) {
     const snap = first.current || jumped;
     first.current = false;
     const k = snap ? 1 : 1 - Math.exp(-7 * Math.min(dt, 0.1));
-    const scale = size.width < 760 ? 1.75 : size.width < 1100 ? 1.25 : 1;
+    const scale = size.width < 760 ? 1.75 : size.width < 1100 ? 1.2 : 0.88;
     camera.position.lerp(pos.multiplyScalar(scale), k);
     look.lerp(tgt, k);
     camera.lookAt(look);

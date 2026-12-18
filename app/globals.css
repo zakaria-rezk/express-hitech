@@ -545,3 +545,8 @@ html[data-theme="light"] .stage-status{background:rgba(255,255,255,.82);border-c
   backdrop-filter:blur(1.2px) brightness(.98);
 }
 .blinds-slat[data-on="true"]{transform:translateY(0) skewY(-1.2deg)}
+
+/* demo A: tag floats over the stage so the pill is never clipped */
+.demo-route .demo-tag{position:absolute;inset-inline:0;top:0;padding-top:calc(70px + .8rem);pointer-events:none}
+.demo-route .demo-sec{padding-top:0}
+.demo-route .journey{height:300vh}
