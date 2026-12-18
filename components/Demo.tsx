@@ -51,8 +51,13 @@ export default function Demo({ locale }: Props) {
     const el = holdRef.current;
     if (!el || !('IntersectionObserver' in window)) { setInView(true); return; }
     const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) { setInView(true); io.disconnect(); }
-    }, { rootMargin: '300px' });
+      if (entries.some((e) => e.isIntersecting)) {
+        io.disconnect();
+        const go = () => window.setTimeout(() => setInView(true), 700);
+        if ('requestIdleCallback' in window) (window as unknown as { requestIdleCallback: (cb: () => void) => void }).requestIdleCallback(go);
+        else go();
+      }
+    }, { rootMargin: '0px' });
     io.observe(el);
     return () => io.disconnect();
   }, []);
