@@ -28,7 +28,7 @@ const ROOMS: Room[] = [
     devices: ['lights', 'blinds', 'screen'],
     spots: [
       { d: 'lights', x: 0.067, y: 0.47 },
-      { d: 'blinds', x: 0.585, y: 0.205, w: 0.375, h: 0.525, clip: 'polygon(0% 6%, 100% 0%, 100% 92%, 0% 100%)' },
+      { d: 'blinds', x: 0.600, y: 0.200, w: 0.285, h: 0.545, clip: 'polygon(0% 6.4%, 100% 0%, 100% 89%, 0% 100%)' },
       { d: 'screen', x: 0.245, y: 0.405, w: 0.09, h: 0.165 },
     ],
   },
