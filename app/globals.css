@@ -855,3 +855,53 @@ html[dir="ltr"] .switch-row[aria-checked="true"] .sw-knob{transform:translateX(1
 }
 
 .shop-note{color:#B7B4C6}
+
+/* ---------- phone: sticky photo, panel scrolls beneath it ---------- */
+@media (max-width:640px){
+  :root{--hdr-h:64px}
+  .demo-sec{scroll-margin-block-start:calc(var(--hdr-h) + 12px)}
+  .photo-stage{height:auto;overflow:visible;display:block;background:#07070E}
+  .photo-box{position:sticky!important;top:var(--hdr-h);left:auto!important;transform:none!important;
+    width:100%!important;height:44vh;min-height:230px;max-height:none!important;aspect-ratio:auto!important;
+    margin:0!important;overflow:hidden;z-index:2;background:#07070E;
+    border-block-end:1px solid rgba(238,143,43,.14)}
+  .photo-box .photo-img{object-position:var(--m-crop,50% 46%)!important}
+  .panel{position:static!important;left:auto!important;right:auto!important;transform:none!important;
+    width:auto!important;max-width:none!important;margin:.5rem .55rem .7rem!important;padding:.5rem .55rem!important;z-index:1}
+  .switches{gap:4px!important}
+  .switch-row{min-height:42px!important;padding:.26rem .4rem!important}
+  .sw-name{font-size:.7rem}
+  .sw-state{font-size:.66rem}
+  .room-btn,.scene-btn{font-size:.72rem;padding:.2rem .55rem}
+  .panel-note{display:none}
+  .sound-toggle{margin-block-start:.3rem}
+}
+
+/* ---------- the blind: real voile fabric, lit from behind, with a headrail ---------- */
+.blinds-clip{filter:drop-shadow(0 6px 10px rgba(0,0,0,.22))}
+.blinds-sheet{
+  background-color:#e9e4dc;
+  background-image:
+    linear-gradient(180deg, rgba(20,16,14,.55) 0, rgba(20,16,14,.28) 1.1%, rgba(0,0,0,0) 2.4%),
+    linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.05) 42%, rgba(0,0,0,.16) 100%),
+    radial-gradient(120% 60% at 40% 0%, rgba(255,255,255,.55), rgba(255,255,255,0) 70%),
+    url('/fabric.jpg');
+  background-size:100% 3.2%, 100% 100%, 100% 100%, 62% auto;
+  background-repeat:no-repeat,no-repeat,no-repeat,repeat;
+  background-blend-mode:multiply,multiply,screen,normal;
+  box-shadow:0 1px 0 rgba(255,255,255,.5) inset, 0 -10px 14px -8px rgba(0,0,0,.5) inset;
+  transform-origin:50% 0;
+  will-change:transform;
+}
+.blinds-clip::before{content:'';position:absolute;inset-inline:0;top:0;height:1.4%;
+  background:linear-gradient(180deg,rgba(24,20,18,.9),rgba(24,20,18,.35));z-index:2;pointer-events:none}
+.blinds-clip::after{content:'';position:absolute;inset-inline:0;top:1.2%;height:5%;
+  background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,0));z-index:2;pointer-events:none}
+.blinds-glow{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:0;
+  background:radial-gradient(70% 60% at 55% 45%, rgba(255,248,232,.55), rgba(255,248,232,0) 72%);
+  transition:opacity .5s ease}
+.photo-box .photo-closed{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  transition:opacity .55s ease;pointer-events:none;z-index:1}
+@media (max-width:640px){.photo-box .photo-closed{object-position:var(--m-crop,50% 46%)}}
+.photo-box[data-closed="true"] .hotspot,
+.photo-box[data-closed="true"] .fx{opacity:0!important;pointer-events:none!important;transition:opacity .35s ease}

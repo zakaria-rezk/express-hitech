@@ -1,0 +1,12 @@
+import puppeteer from 'puppeteer-core';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage','--hide-scrollbars']});
+const p=await b.newPage(); await p.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+await p.goto('http://localhost:3111/',{waitUntil:'networkidle2'}); await new Promise(r=>setTimeout(r,1500));
+const m=await p.evaluate(()=>({hdr:Math.round(document.querySelector('.hdr').getBoundingClientRect().height), stage:Math.round(document.querySelector('.photo-stage').getBoundingClientRect().height), fill:Math.round(document.querySelector('.photo-fill').getBoundingClientRect().height)}));
+console.log('measure', JSON.stringify(m));
+await p.evaluate(()=>{const f=document.querySelector('.photo-fill'); window.scrollTo(0, f.getBoundingClientRect().top+window.scrollY+200);});
+await new Promise(r=>setTimeout(r,600));
+const pos=await p.evaluate(()=>({fillTop:Math.round(document.querySelector('.photo-fill').getBoundingClientRect().top), scrollY:Math.round(window.scrollY)}));
+console.log('after scroll', JSON.stringify(pos));
+await p.screenshot({path:'/downloads/shots/m-sticky-390.png'});
+await b.close();

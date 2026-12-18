@@ -16,6 +16,8 @@ type Room = {
   // switches in the panel; a ring is drawn only where a spot marks a real object
   devices: Device[];
   spots: Spot[];
+  mCrop: string;
+  photoClosed?: string;
 };
 
 // Every coordinate is a fraction of the photograph itself, never of the screen.
@@ -23,7 +25,7 @@ type Room = {
 // a hotspot lands on the same object at 390 as at 1440.
 const ROOMS: Room[] = [
   {
-    id: 'living', ar: 'المعيشة', en: 'Living room', photo: '/photos/stage-living.jpg', ratio: 1600 / 1068,
+    id: 'living', ar: 'المعيشة', en: 'Living room', photo: '/photos/stage-living.jpg', ratio: 1600 / 1068, mCrop: '34% 46%', photoClosed: '/photos/living-closed.jpg',
     defaults: { lights: false, ac: false, blinds: true, screen: false, security: true, camera: false, alarm: false, music: false },
     devices: ['lights', 'ac', 'blinds', 'screen', 'camera', 'alarm', 'music'],
     spots: [
@@ -34,7 +36,7 @@ const ROOMS: Room[] = [
     ],
   },
   {
-    id: 'bedroom', ar: 'غرفة النوم', en: 'Bedroom', photo: '/photos/r19751426.jpg', ratio: 1313 / 875,
+    id: 'bedroom', ar: 'غرفة النوم', en: 'Bedroom', photo: '/photos/r19751426.jpg', ratio: 1313 / 875, mCrop: '42% 46%',
     defaults: { lights: false, ac: false, blinds: true, screen: false, security: true, camera: false, alarm: false, music: false },
     devices: ['lights', 'blinds', 'screen', 'security', 'music'],
     spots: [
@@ -44,7 +46,7 @@ const ROOMS: Room[] = [
     ],
   },
   {
-    id: 'kitchen', ar: 'المطبخ', en: 'Kitchen', photo: '/photos/r19227245.jpg', ratio: 1313 / 875,
+    id: 'kitchen', ar: 'المطبخ', en: 'Kitchen', photo: '/photos/r19227245.jpg', ratio: 1313 / 875, mCrop: '18% 46%',
     defaults: { lights: true, ac: false, blinds: true, screen: false, security: true, camera: false, alarm: false, music: false },
     devices: ['lights', 'blinds'],
     spots: [
@@ -52,7 +54,7 @@ const ROOMS: Room[] = [
     ],
   },
   {
-    id: 'terrace', ar: 'التراس', en: 'Terrace', photo: '/photos/r18331431.jpg', ratio: 1336 / 860,
+    id: 'terrace', ar: 'التراس', en: 'Terrace', photo: '/photos/r18331431.jpg', ratio: 1336 / 860, mCrop: '44% 46%',
     defaults: { lights: true, ac: false, blinds: true, screen: false, security: true, camera: false, alarm: false, music: false },
     devices: ['lights', 'blinds', 'music'],
     spots: [
@@ -197,7 +199,7 @@ export default function PhotoStage({ locale = 'ar' }: { locale?: Locale }) {
 
   return (
     <div className="stage photo-stage">
-      <div className="photo-box" style={{ aspectRatio: `${room.ratio}` }}>
+      <div className="photo-box" data-closed={room.photoClosed ? blindFrac > 0.45 : false} style={{ aspectRatio: `${room.ratio}`, ["--m-crop" as string]: room.mCrop }}>
         <img
           className="photo-img"
           src={room.photo}
@@ -210,6 +212,17 @@ export default function PhotoStage({ locale = 'ar' }: { locale?: Locale }) {
           loading={room.id === 'living' ? 'eager' : 'lazy'}
           decoding="async"
         />
+        {room.photoClosed && (
+          <img
+            className="photo-img photo-closed"
+            src={room.photoClosed}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+            style={{ opacity: blindFrac }}
+          />
+        )}
 
         {/* ambient level: off is a touch cooler and darker, on lifts it warm */}
         <div className="fx ambient-off" data-on={!on.lights} />
@@ -249,7 +262,7 @@ export default function PhotoStage({ locale = 'ar' }: { locale?: Locale }) {
         )}
 
         {/* blinds: fabric in the glass's own perspective, travelling from the headrail */}
-        {spot('blinds') && (
+        {spot('blinds') && !room.photoClosed && (
           <div
             className="blinds-clip"
             aria-hidden="true"
@@ -259,7 +272,14 @@ export default function PhotoStage({ locale = 'ar' }: { locale?: Locale }) {
               clipPath: spot('blinds')!.clip,
             }}
           >
-            <div className="blinds-sheet" style={{ transform: `translateY(${-104 + blindFrac * 104}%)` }} />
+            <div
+              className="blinds-sheet"
+              style={{
+                transform: `perspective(1400px) rotateY(-3.2deg) skewY(-1.1deg) translateY(${-104 + blindFrac * 104}%)`,
+                backgroundPosition: '0 0, 0 0, 0 0, 0 ' + (blindFrac * 30) + '%',
+              }}
+            />
+            <div className="blinds-glow" style={{ opacity: on.blinds ? 0.35 + blindFrac * 0.45 : 0 }} />
           </div>
         )}
         <div className="blinds-veil" data-on={blindFrac > 0.15} style={{ opacity: blindFrac }} aria-hidden="true" />

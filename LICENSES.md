@@ -57,3 +57,5 @@ photograph of their shopfront, supplied by the client. Not licensed for reuse el
 ## Fonts
 
 Amiri and IBM Plex Sans Arabic are licensed under the SIL Open Font License 1.1, which permits subsetting and commercial use. The files in `public/fonts/` are subsets made in-repo with fontTools (pyftsubset) from the Google Fonts builds next/font had already downloaded, reduced to the glyphs the two pages actually render, with the Arabic shaping features (ccmp, locl, mark, mkmk, rlig, init, medi, fina, isol, liga, calt) kept. Latin ranges are merged into the same files so a Latin word inside Arabic text still sets in the same face. Source families: Amiri (400, 700), IBM Plex Sans Arabic (400, 500, 600). Fraunces and Inter are loaded through next/font/google for Latin text and are not preloaded.
+| `public/photos/living-closed.jpg` | Living room with the blind drawn (cross-faded state) | https://www.pexels.com/photo/living-room-with-couch-near-table-and-window-with-curtains-6782480/ |
+| `public/fabric.jpg` | Voile fabric texture for the drawn blind in the other rooms | https://www.pexels.com/photo/white-textile-in-close-up-shot-7641222/ |

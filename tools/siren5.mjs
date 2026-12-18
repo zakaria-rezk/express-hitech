@@ -1,0 +1,25 @@
+import puppeteer from 'puppeteer-core';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage','--autoplay-policy=no-user-gesture-required']});
+const wait=(ms)=>new Promise(r=>setTimeout(r,ms));
+const p=await b.newPage(); await p.setViewport({width:1440,height:900});
+await p.goto('http://localhost:3111/',{waitUntil:'networkidle2'}); await wait(2500);
+await p.evaluate(()=>document.querySelector('.photo-stage').scrollIntoView({block:'center'})); await wait(800);
+await p.evaluate(()=>{const r=[...document.querySelectorAll('.switch-row')].find(x=>(x.textContent||'').includes('الإنذار')); const t=r.querySelector('.sw-toggle'); if(t.getAttribute('aria-checked')!=='true') t.click();});
+await wait(700);
+await p.evaluate(()=>document.querySelector('.test-siren').click());
+await wait(600);
+const on1 = await p.evaluate(()=>document.querySelector('.siren-flash').dataset.on);
+await p.evaluate(()=>document.querySelector('.sound-toggle').click());
+await wait(500);
+const on2 = await p.evaluate(()=>document.querySelector('.siren-flash').dataset.on);
+// restart and switch room
+await p.evaluate(()=>{const s=document.querySelector('.sound-toggle'); if(s.getAttribute('aria-pressed')==='false') s.click();});
+await wait(300);
+await p.evaluate(()=>document.querySelector('.test-siren').click());
+await wait(500);
+const on3 = await p.evaluate(()=>document.querySelector('.siren-flash').dataset.on);
+await p.evaluate(()=>{const t=[...document.querySelectorAll('.room-btn')].find(x=>x.textContent.includes('التراس')); t.click();});
+await wait(500);
+const on4 = await p.evaluate(()=>document.querySelector('.siren-flash')?.dataset.on);
+console.log({playing:on1, afterMute:on2, playingAgain:on3, afterRoomSwitch:on4});
+await b.close();
