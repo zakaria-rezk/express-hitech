@@ -176,7 +176,9 @@ export default function PhotoStage({ locale = 'ar' }: { locale?: Locale }) {
 
   // the siren never outlives the section, the mute, or the room
   useEffect(() => () => stopSiren(), []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { stopSiren(); }, [roomId, muted]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { stopSiren(); }, [roomId]); // eslint-disable-line react-hooks/exhaustive-deps
+  // muting stops the siren, but unmuting (which the test button does) must not
+  useEffect(() => { if (muted) stopSiren(); }, [muted]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const hide = () => stopSiren();
     document.addEventListener('visibilitychange', hide);

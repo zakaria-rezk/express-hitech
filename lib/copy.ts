@@ -13,7 +13,7 @@ const ar = {
     { id: 'process', label: 'طريقة العمل' },
     { id: 'contact', label: 'تواصل' },
   ],
-  langSwitch: { label: 'EN', href: '/en/', aria: 'اقرأ الصفحة بالإنجليزية' },
+  langSwitch: { label: 'EN', href: '/en/', aria: 'EN — اقرأ الصفحة بالإنجليزية' },
   hero: {
     eyebrow: 'أنظمة بيت ذكي · أجهزة · الغردقة، البحر الأحمر',
     h1a: 'البيت بيتصرّف',
@@ -146,7 +146,7 @@ const en: typeof ar = {
     { id: 'process', label: 'How it runs' },
     { id: 'contact', label: 'Contact' },
   ],
-  langSwitch: { label: 'ع', href: '/', aria: 'Read this page in Arabic' },
+  langSwitch: { label: 'ع', href: '/', aria: 'ع — Read this page in Arabic' },
   hero: {
     eyebrow: 'Smart home systems · devices · Hurghada, Red Sea',
     h1a: 'The house acts',

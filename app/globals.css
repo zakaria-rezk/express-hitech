@@ -45,7 +45,7 @@ html[data-theme="light"]{
   --navy-600:#E6DED0;
   --bone:#191935;
   --bone-2:#3C3C58;
-  --mute:#6C6880;
+  --mute:#A6A3B8;
   --orange:#D97C10;
   --orange-2:#B9660A;
   --rule:rgba(25,25,53,.14);
@@ -853,3 +853,5 @@ html[dir="ltr"] .switch-row[aria-checked="true"] .sw-knob{transform:translateX(1
   .cat-cards > .cat-card:last-child:nth-child(odd){grid-column:1 / -1}
   .cat-cards > .cat-card:last-child:nth-child(odd) .cat-art{aspect-ratio:16/6}
 }
+
+.shop-note{color:#B7B4C6}
