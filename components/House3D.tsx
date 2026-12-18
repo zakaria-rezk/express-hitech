@@ -264,27 +264,33 @@ function Furniture({ id, mats, level }: { id: RoomId; mats: Mats; level: number 
 }
 
 const CAM_POS = new THREE.CatmullRomCurve3([
-  new THREE.Vector3(7.6, 4.4, 9.8),
-  new THREE.Vector3(6.0, 4.6, 7.8),
-  new THREE.Vector3(4.4, 4.7, 6.2),
-  new THREE.Vector3(2.2, 4.7, 4.6),
-  new THREE.Vector3(-1.2, 4.6, 4.0),
-  new THREE.Vector3(-3.4, 4.6, 4.4),
-  new THREE.Vector3(-1.0, 4.7, 5.6),
-  new THREE.Vector3(4.6, 4.6, 7.2),
-  new THREE.Vector3(7.8, 5.2, 10.4),
-], false, 'catmullrom', 0.4);
+  new THREE.Vector3(13.0, 6.2, 15.5),
+  new THREE.Vector3(12.6, 6.6, 13.0),
+  new THREE.Vector3(11.4, 7.0, 10.4),
+  new THREE.Vector3(9.0, 7.2, 8.0),
+  new THREE.Vector3(4.0, 7.4, 11.0),
+  new THREE.Vector3(-4.0, 7.4, 12.0),
+  new THREE.Vector3(-11.0, 7.2, 8.0),
+  new THREE.Vector3(-13.5, 6.8, 0.0),
+  new THREE.Vector3(-11.0, 6.6, -8.0),
+  new THREE.Vector3(-2.0, 6.4, -12.0),
+  new THREE.Vector3(8.0, 6.4, -9.0),
+  new THREE.Vector3(13.0, 6.2, 2.0),
+], false, 'catmullrom', 0.5);
 const CAM_TGT = new THREE.CatmullRomCurve3([
-  new THREE.Vector3(0, 0.7, 0),
-  new THREE.Vector3(1.6, 0.6, 0.6),
-  new THREE.Vector3(1.6, 0.5, -0.6),
-  new THREE.Vector3(-0.6, 0.4, -1.6),
-  new THREE.Vector3(-2.4, 0.4, -1.2),
-  new THREE.Vector3(-2.4, 0.4, 1.4),
-  new THREE.Vector3(1.6, 0.4, 1.6),
-  new THREE.Vector3(0.4, 0.5, 0.4),
-  new THREE.Vector3(0, 0.6, 0),
-], false, 'catmullrom', 0.4);
+  new THREE.Vector3(0, 1.0, 0),
+  new THREE.Vector3(0.5, 1.0, 0.2),
+  new THREE.Vector3(0.8, 1.0, 0.4),
+  new THREE.Vector3(0.6, 1.0, 0.2),
+  new THREE.Vector3(0.2, 0.9, 0),
+  new THREE.Vector3(-0.4, 0.9, 0),
+  new THREE.Vector3(-0.6, 0.9, 0.2),
+  new THREE.Vector3(-0.4, 1.0, 0.4),
+  new THREE.Vector3(0, 1.0, 0.2),
+  new THREE.Vector3(0.4, 1.0, 0),
+  new THREE.Vector3(0.6, 1.0, 0),
+  new THREE.Vector3(0.3, 1.0, 0),
+], false, 'catmullrom', 0.5);
 
 function CameraPath({ progress }: { progress: React.RefObject<number> }) {
   const { camera } = useThree();
