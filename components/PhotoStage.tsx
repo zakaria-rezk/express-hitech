@@ -196,7 +196,18 @@ export default function PhotoStage({ locale = 'ar' }: { locale?: Locale }) {
   return (
     <div className="stage photo-stage">
       <div className="photo-box" style={{ aspectRatio: `${room.ratio}` }}>
-        <img className="photo-img" src={room.photo} alt={`${room[locale]} — ${t.note}`} width={1600} height={1068} />
+        <img
+          className="photo-img"
+          src={room.photo}
+          srcSet={room.id === 'living' ? '/photos/stage-living-900.jpg 900w, /photos/stage-living.jpg 1600w' : undefined}
+          sizes={room.id === 'living' ? '100vw' : undefined}
+          alt={`${room[locale]} — ${t.note}`}
+          width={1600}
+          height={1068}
+          fetchPriority={room.id === 'living' ? 'high' : 'auto'}
+          loading={room.id === 'living' ? 'eager' : 'lazy'}
+          decoding="async"
+        />
 
         {/* ambient level: off is a touch cooler and darker, on lifts it warm */}
         <div className="fx ambient-off" data-on={!on.lights} />

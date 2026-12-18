@@ -59,6 +59,9 @@ export function Process({ locale }: { locale: Locale }) {
 const CAT_PHOTO: Record<number, string> = {
   0: '/devices/p16003905.jpg',
   1: '/devices/p5240145.jpg',
+  2: '/devices/p2881224.jpg',
+  3: '/devices/p786123.jpg',
+  4: '/devices/p33531806.jpg',
 };
 
 export function Devices({ locale }: { locale: Locale }) {
@@ -93,7 +96,7 @@ export function Devices({ locale }: { locale: Locale }) {
           {t.cats.map((cat, i) => (
             <li className="cat-card" key={cat.t} data-reveal>
               <span className={`cat-art${CAT_PHOTO[i] ? ' has-photo' : ''}`} aria-hidden="true">
-                {CAT_PHOTO[i] ? <img src={CAT_PHOTO[i]} alt="" width={640} height={400} loading="lazy" /> : <CatGlyph i={i} />}
+                {CAT_PHOTO[i] ? <img src={CAT_PHOTO[i]} alt="" loading="lazy" /> : <CatGlyph i={i} />}
               </span>
               <h3 className="cat-title">{cat.t}</h3>
               <p className="cat-line">{cat.d}</p>
@@ -161,9 +164,6 @@ export function Contact({ locale }: { locale: Locale }) {
               {t.cta}
               <span className="ar" aria-hidden="true">→</span>
             </a>
-            <span className="footer-plate contact-plate">
-              <img src="/brand/eh-logo.png" alt={copy[locale].brand} width={88} height={30} />
-            </span>
           </div>
         </div>
       </div>

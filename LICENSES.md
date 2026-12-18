@@ -49,3 +49,5 @@ Arabic, Fraunces and Inter. All under the SIL Open Font License 1.1.
 
 `public/brand/eh-logo.png` and `public/brand/store.jpg` are the client's own logo and a
 photograph of their shopfront, supplied by the client. Not licensed for reuse elsewhere.
+
+| `public/photos/stage-living-900.jpg` | 900px derivative of `stage-living.jpg`, served to phones | derived in-repo (same Pexels source) |
