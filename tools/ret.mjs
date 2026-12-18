@@ -1,0 +1,13 @@
+import puppeteer from 'puppeteer-core';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage','--hide-scrollbars']});
+const p=await b.newPage(); await p.setViewport({width:1440,height:900});
+await p.goto('https://express-hitech.vercel.app/',{waitUntil:'networkidle2',timeout:60000});
+await new Promise(r=>setTimeout(r,1500));
+await p.evaluate(()=>{document.querySelector('#devices').scrollIntoView({block:'start'}); window.scrollBy(0,520);});
+await new Promise(r=>setTimeout(r,1400));
+await p.screenshot({path:'/downloads/shots/retail-1440.png'});
+const sw = await p.evaluate(()=>[...document.querySelectorAll('.cat-card')].length);
+await p.goto('https://express-hitech.vercel.app/en/',{waitUntil:'networkidle2',timeout:60000});
+await new Promise(r=>setTimeout(r,1800));
+await p.screenshot({path:'/downloads/shots/en-full-1440.png',fullPage:true});
+console.log('cards',sw); await b.close();

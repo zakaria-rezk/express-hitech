@@ -28,6 +28,7 @@ const ROOMS: Room[] = [
     devices: ['lights', 'blinds', 'screen'],
     spots: [
       { d: 'lights', x: 0.067, y: 0.47 },
+      { d: 'blinds', x: 0.585, y: 0.205, w: 0.375, h: 0.525, clip: 'polygon(0% 6%, 100% 0%, 100% 92%, 0% 100%)' },
       { d: 'screen', x: 0.245, y: 0.405, w: 0.09, h: 0.165 },
     ],
   },
@@ -46,6 +47,7 @@ const ROOMS: Room[] = [
     defaults: { lights: true, ac: false, blinds: true, screen: false, security: true },
     devices: ['lights', 'blinds'],
     spots: [
+      { d: 'blinds', x: 0.0, y: 0.0, w: 0.155, h: 0.62, clip: 'polygon(0% 0%, 100% 0%, 100% 96%, 0% 100%)' },
     ],
   },
   {
@@ -115,7 +117,22 @@ export default function PhotoStage({ locale = 'ar' }: { locale?: Locale }) {
           </>
         )}
 
-        {/* blinds closed: the daylight through the glass drops, the room cools and flattens */}
+        {/* blinds: a fabric sheet in the glass's own perspective, travelling from the headrail */}
+        {spot('blinds') && (
+          <div
+            className="blinds-clip"
+            aria-hidden="true"
+            style={{
+              left: pct(spot('blinds')!.x), top: pct(spot('blinds')!.y),
+              width: pct(spot('blinds')!.w ?? 0.2), height: pct(spot('blinds')!.h ?? 0.3),
+              clipPath: spot('blinds')!.clip,
+            }}
+          >
+            <div className="blinds-sheet" data-on={!on.blinds} />
+          </div>
+        )}
+
+        {/* the daylight drops as the fabric covers the glass, not before */}
         <div className="blinds-veil" data-on={!on.blinds} aria-hidden="true" />
 
         {/* screen: the panel plus the light it throws on wall and floor */}
@@ -158,7 +175,7 @@ export default function PhotoStage({ locale = 'ar' }: { locale?: Locale }) {
 
         {DEVICES.map((d) => {
           const s = spot(d.id);
-          if (!s) return null;
+          if (!s || d.id === 'blinds') return null;
           return (
             <button
               key={d.id}
