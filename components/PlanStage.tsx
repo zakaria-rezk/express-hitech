@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from 'react';
 
 const ROOMS = [
-  { id: 'bedroom', label: 'غرفة النوم', photo: '/photos/r19751426.jpg', d: 'M6 8 h30 v24 h-30 z' },
-  { id: 'living', label: 'المعيشة', photo: '/photos/stage-living.jpg', d: 'M6 32 h38 v30 h-38 z' },
-  { id: 'kitchen', label: 'المطبخ', photo: '/photos/r19227245.jpg', d: 'M44 32 h30 v30 h-30 z' },
-  { id: 'terrace', label: 'التراس', photo: '/photos/r18331431.jpg', d: 'M36 8 h38 v24 h-38 z' },
+  { id: 'bedroom', label: 'غرفة النوم', photo: '/photos/r19751426.jpg', x: 6, y: 8, w: 30, h: 24, d: 'M6 8 h30 v24 h-30 z', light: [21, 16] },
+  { id: 'living', label: 'المعيشة', photo: '/photos/stage-living.jpg', x: 6, y: 32, w: 38, h: 30, d: 'M6 32 h38 v30 h-38 z', light: [25, 45] },
+  { id: 'kitchen', label: 'المطبخ', photo: '/photos/r19227245.jpg', x: 44, y: 32, w: 30, h: 30, d: 'M44 32 h30 v30 h-30 z', light: [59, 45] },
+  { id: 'terrace', label: 'التراس', photo: '/photos/r18331431.jpg', x: 36, y: 8, w: 38, h: 24, d: 'M36 8 h38 v24 h-38 z', light: [55, 18] },
 ];
 
 export default function PlanStage() {
@@ -36,36 +36,49 @@ export default function PlanStage() {
   return (
     <div className="plan-stage" ref={wrap}>
       <div className="plan-sticky">
-        <div className="plan-col">
-          <svg viewBox="0 0 80 70" className="plan-svg" role="img" aria-label="مخطط الشقة من أعلى">
+        <div className="plan-wrap">
+          <svg viewBox="0 0 80 70" className="plan-svg" role="img" aria-label="مخطط البيت من أعلى، وكل غرفة تنوّر بصورتها">
             <defs>
-              <radialGradient id="pool" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#FFC178" stopOpacity="0.95" />
-                <stop offset="70%" stopColor="#EE8F2B" stopOpacity="0.45" />
-                <stop offset="100%" stopColor="#EE8F2B" stopOpacity="0" />
-              </radialGradient>
-              <linearGradient id="spill" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#FFD9A8" stopOpacity="0.5" />
-                <stop offset="100%" stopColor="#FFD9A8" stopOpacity="0" />
-              </linearGradient>
+              {ROOMS.map((r) => (
+                <clipPath key={r.id} id={`clip-${r.id}`}>
+                  <path d={r.d} />
+                </clipPath>
+              ))}
+              {ROOMS.map((r) => (
+                <radialGradient key={`g-${r.id}`} id={`light-${r.id}`} cx="50%" cy="50%" r="60%">
+                  <stop offset="0%" stopColor="#FFD9A0" stopOpacity="0.55" />
+                  <stop offset="55%" stopColor="#F2A55B" stopOpacity="0.18" />
+                  <stop offset="100%" stopColor="#1A1622" stopOpacity="0.35" />
+                </radialGradient>
+              ))}
             </defs>
-            <rect x="4" y="6" width="72" height="58" fill="none" stroke="rgba(243,238,230,.5)" strokeWidth="0.5" />
+
+            <rect x="4" y="6" width="72" height="58" fill="#0D0C15" stroke="rgba(243,238,230,.35)" strokeWidth="0.4" />
+
             {ROOMS.map((r, i) => (
               <g key={r.id} className={`plan-room${i <= active ? ' lit' : ''}`}>
-                <path d={r.d} fill={i <= active ? 'url(#pool)' : 'rgba(255,255,255,.03)'} />
-                <path d={r.d} fill="none" stroke={i === active ? '#EE8F2B' : 'rgba(243,238,230,.35)'} strokeWidth={i === active ? 0.6 : 0.35} />
-                <text x={r.id === 'living' ? 25 : r.id === 'kitchen' ? 59 : r.id === 'bedroom' ? 21 : 55} y={r.id === 'bedroom' || r.id === 'terrace' ? 21 : 49} textAnchor="middle" className="plan-label">{r.label}</text>
+                <g clipPath={`url(#clip-${r.id})`}>
+                  <image
+                    href={r.photo}
+                    x={r.x} y={r.y} width={r.w} height={r.h}
+                    preserveAspectRatio="xMidYMid slice"
+                    className="plan-photo-img"
+                    opacity={i === active ? 0.92 : i < active ? 0.4 : 0}
+                  />
+                  <rect x={r.x} y={r.y} width={r.w} height={r.h} fill={`url(#light-${r.id})`} opacity={i === active ? 1 : 0.5} />
+                  <rect x={r.x} y={r.y} width={r.w} height={r.h} fill="#0B0A12" opacity={i === active ? 0.12 : 0.55} />
+                </g>
+                <path d={r.d} fill="none" stroke={i === active ? '#EE8F2B' : 'rgba(243,238,230,.3)'} strokeWidth={i === active ? 0.55 : 0.3} />
+                <circle cx={r.light[0]} cy={r.light[1]} r="0.9" fill={i === active ? '#FFE6BE' : 'rgba(243,238,230,.35)'} />
+                <text x={r.x + r.w / 2} y={r.y + r.h - 1.6} textAnchor="middle" className="plan-label">{r.label}</text>
               </g>
             ))}
-            <rect x="4" y="6" width="72" height="58" fill="none" stroke="rgba(243,238,230,.25)" strokeWidth="0.25" />
           </svg>
-          <div className="plan-rail" aria-hidden="true"><i style={{ transform: `scaleX(${Math.max(0.02, progress)})` }} /></div>
-        </div>
-        <div className="plan-photo">
-          {ROOMS.map((r, i) => (
-            <img key={r.id} src={r.photo} alt={`${r.label} — صورة توضيحية`} className={i === active ? 'on' : ''} width={1600} height={1067} loading="lazy" />
-          ))}
-          <span className="plan-cap">{ROOMS[active].label}</span>
+          <div className="plan-foot">
+            <span className="plan-active">{ROOMS[active].label}</span>
+            <span className="plan-rail" aria-hidden="true"><i style={{ transform: `scaleX(${Math.max(0.02, progress)})` }} /></span>
+          </div>
+          <p className="plan-note">الصور توضيحية، والمخطط تمثيلي</p>
         </div>
       </div>
     </div>
