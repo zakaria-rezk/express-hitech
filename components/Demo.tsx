@@ -3,6 +3,8 @@
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+gsap.registerPlugin(ScrollTrigger);
 import { copy, type Locale } from '@/lib/copy';
 import { scenes, sceneIds, roomIds, pct, type SceneId, type RoomId } from '@/lib/scenes';
 import type { AnimValues } from './House3D';
@@ -39,7 +41,11 @@ export default function Demo({ locale }: Props) {
     climate: 1,
   });
   const [manual, setManual] = useState<string | null>(null);
-  const [lit, setLit] = useState<Record<RoomId, number>>({ living: 0.85, kitchen: 0.62, bedroom: 0.4, terrace: 0.55 });
+  const [lit, setLit] = useState<Record<RoomId, number>>({ living: 0, kitchen: 0, bedroom: 0, terrace: 0 });
+  const journeyEl = useRef<HTMLDivElement>(null);
+  const progressRef = useRef(0);
+  const [beat, setBeat] = useState(0);
+  const [journeyDone, setJourneyDone] = useState(false);
   const num = useRef({ light: scenes[initialScene].light, shade: scenes[initialScene].shade, audio: scenes[initialScene].audio });
   const cells = useRef<Record<'light' | 'shade' | 'audio', HTMLSpanElement | null>>({ light: null, shade: null, audio: null });
   const first = useRef(true);
@@ -71,6 +77,35 @@ export default function Demo({ locale }: Props) {
     }, { rootMargin: '0px' });
     io.observe(el);
     return () => io.disconnect();
+  }, []);
+
+  /* scroll-scrubbed journey: the scroll is the remote control */
+  useEffect(() => {
+    const el = journeyEl.current;
+    if (!el) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const st = ScrollTrigger.create({
+      trigger: el,
+      start: 'top top',
+      end: 'bottom bottom',
+      scrub: reduced ? true : 0.6,
+      onUpdate: (self) => {
+        const p = self.progress;
+        progressRef.current = p;
+        setBeat(Math.min(6, Math.floor(p * 7)));
+        setJourneyDone(p > 0.985);
+        setLit({
+          living: p > 0.4 ? Math.min(0.9, (p - 0.4) * 4) : 0,
+          kitchen: p > 0.3 ? Math.min(0.6, (p - 0.3) * 3) : 0,
+          bedroom: p > 0.55 ? Math.min(0.7, (p - 0.55) * 3) : 0,
+          terrace: p > 0.68 ? Math.min(0.75, (p - 0.68) * 3) : 0,
+        });
+        anim.current.day = p < 0.25 ? 0.75 : Math.max(0.04, 0.75 - (p - 0.25) * 1.1);
+        anim.current.screen = p > 0.6 && p < 0.95 ? 0.8 : 0.05;
+        anim.current.climate = p > 0.66 ? 1 : 0;
+      },
+    });
+    return () => st.kill();
   }, []);
 
   /* follow the page theme so the room reads correctly in both */
@@ -172,6 +207,8 @@ export default function Demo({ locale }: Props) {
   const status = useMemo(() => t.status[scene].replace('{room}', t.rooms[room]), [scene, room, t]);
 
   return (
+    <div className="journey" ref={journeyEl}>
+      <div className="journey-sticky">
     <div className="demo-grid" data-scene={scene} data-room={room}>
       <div className="demo-stage">
         <div className="stage-bar">
@@ -189,7 +226,7 @@ export default function Demo({ locale }: Props) {
 
         <div className="canvas-hold" ref={holdRef}>
           {inView && gl === 'ok' ? (
-            <Room3D scene={scene} v={anim} lowPower={lowPower} theme={theme} focus={room} onZone={onZone} lit={lit} />
+            <Room3D scene={scene} v={anim} lowPower={lowPower} theme={theme} focus={room} onZone={onZone} lit={lit} progress={progressRef} journey={!journeyDone} />
           ) : (
             <img className="poster" src={`/room-${scene}.jpg`} alt={t.fallback.replace('{scene}', t.scenes[scene])} width={1280} height={800} />
           )}
@@ -251,6 +288,12 @@ export default function Demo({ locale }: Props) {
           </div>
         </div>
         <p className="rail-foot">{t.tapHint}</p>
+      </div>
+    </div>
+        <div className="beat" aria-live="polite">
+          <span className="beat-dot" aria-hidden="true" />
+          <span>{journeyDone ? t.journey.end : t.journey.beats[beat]}</span>
+        </div>
       </div>
     </div>
   );

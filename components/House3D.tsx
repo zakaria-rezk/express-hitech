@@ -111,8 +111,8 @@ function Zone({ zone, level, mats, theme, focus, onZone }: { zone: (typeof ZONES
   const open = zone.id === 'terrace';
   useFrame((_, dt) => {
     const d = Math.min(dt, 0.05);
-    if (pool.current) pool.current.opacity = damp(pool.current.opacity, level * 0.85, 4, d);
-    if (light.current) light.current.intensity = damp(light.current.intensity, level * 7, 4, d);
+    if (pool.current) pool.current.opacity = damp(pool.current.opacity, level * 1.15, 4, d);
+    if (light.current) light.current.intensity = damp(light.current.intensity, level * 12, 4, d);
     if (lampMat.current) lampMat.current.emissiveIntensity = damp(lampMat.current.emissiveIntensity, 0.05 + level * 3.4, 4, d);
   });
   const wallCol = theme === 'light' ? '#EFE7DA' : '#3A3852';
@@ -130,7 +130,7 @@ function Zone({ zone, level, mats, theme, focus, onZone }: { zone: (typeof ZONES
         <planeGeometry args={[zone.w - 0.1, zone.d - 0.1]} />
         {open
           ? <meshStandardMaterial {...mats.wood} color="#7A5C3E" roughness={0.8} />
-          : <meshStandardMaterial {...mats.floor} color={zone.id === 'kitchen' ? '#9A9086' : '#8A7156'} roughness={0.62} />}
+          : <meshStandardMaterial {...mats.floor} color={zone.id === 'kitchen' ? '#A9A093' : '#8A7156'} roughness={0.62} />}
       </mesh>
       {/* focus ring */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]}>
@@ -201,9 +201,9 @@ function Furniture({ id, mats, level }: { id: RoomId; mats: Mats; level: number 
   if (id === 'kitchen') {
     return (
       <group>
-        <RoundedBox args={[3.4, 0.85, 0.6]} radius={0.02} smoothness={2} position={[0, 0.43, -1.35]} castShadow receiveShadow><meshStandardMaterial {...mats.wood} color="#2E2A44" roughness={0.75} /></RoundedBox>
+        <RoundedBox args={[3.4, 0.85, 0.6]} radius={0.02} smoothness={2} position={[0, 0.43, -1.35]} castShadow receiveShadow><meshStandardMaterial {...mats.wood} color="#7A5C3E" roughness={0.7} /></RoundedBox>
         <mesh position={[0, 0.88, -1.35]}><boxGeometry args={[3.5, 0.05, 0.64]} /><meshStandardMaterial color="#B8B2A6" roughness={0.35} metalness={0.15} /></mesh>
-        <RoundedBox args={[1.5, 0.8, 0.7]} radius={0.02} smoothness={2} position={[0.1, 0.42, 0.35]} castShadow><meshStandardMaterial {...mats.wood} color="#2E2A44" roughness={0.75} /></RoundedBox>
+        <RoundedBox args={[1.5, 0.8, 0.7]} radius={0.02} smoothness={2} position={[0.1, 0.42, 0.35]} castShadow><meshStandardMaterial {...mats.wood} color="#7A5C3E" roughness={0.7} /></RoundedBox>
         <mesh position={[0.1, 0.86, 0.35]}><boxGeometry args={[1.58, 0.05, 0.78]} /><meshStandardMaterial color="#B8B2A6" roughness={0.35} metalness={0.15} /></mesh>
         {[-0.35, 0.55].map((x, i) => (
           <mesh key={i} position={[x, 0.24, 1.0]}><cylinderGeometry args={[0.14, 0.14, 0.48, 14]} /><meshStandardMaterial color="#3A3550" roughness={0.7} /></mesh>
@@ -244,6 +244,43 @@ function Furniture({ id, mats, level }: { id: RoomId; mats: Mats; level: number 
       ))}
     </group>
   );
+}
+
+const CAM_POS = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(10.4, 3.6, 12.6),
+  new THREE.Vector3(6.2, 2.5, 8.0),
+  new THREE.Vector3(2.6, 1.75, 4.4),
+  new THREE.Vector3(-0.4, 1.6, 1.2),
+  new THREE.Vector3(-2.2, 1.55, 0.4),
+  new THREE.Vector3(-2.6, 1.55, 2.8),
+  new THREE.Vector3(1.4, 1.7, 3.6),
+  new THREE.Vector3(6.6, 3.4, 7.2),
+  new THREE.Vector3(10.2, 5.6, 12.2),
+], false, 'catmullrom', 0.35);
+const CAM_TGT = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(0, 1.0, 0),
+  new THREE.Vector3(1.6, 1.0, 1.4),
+  new THREE.Vector3(1.4, 0.9, 0.2),
+  new THREE.Vector3(-1.0, 0.8, -1.2),
+  new THREE.Vector3(-2.4, 0.7, -1.4),
+  new THREE.Vector3(-2.2, 0.7, 1.8),
+  new THREE.Vector3(2.4, 0.7, 1.6),
+  new THREE.Vector3(0.5, 0.8, 0.5),
+  new THREE.Vector3(0, 0.8, 0),
+], false, 'catmullrom', 0.35);
+
+function CameraPath({ progress }: { progress: React.RefObject<number> }) {
+  const { camera } = useThree();
+  const pos = useMemo(() => new THREE.Vector3(), []);
+  const tgt = useMemo(() => new THREE.Vector3(), []);
+  useFrame(() => {
+    const p = Math.min(1, Math.max(0, progress.current ?? 0));
+    CAM_POS.getPointAt(p, pos);
+    CAM_TGT.getPointAt(p, tgt);
+    camera.position.lerp(pos, 0.18);
+    camera.lookAt(tgt);
+  });
+  return null;
 }
 
 function House({ scene, v, lowPower, theme, focus, onZone, lit }: { scene: SceneId; v: React.RefObject<AnimValues>; lowPower: boolean; theme: Theme; focus: RoomId; onZone?: (r: RoomId) => void; lit: Record<RoomId, number> }) {
@@ -288,6 +325,7 @@ function House({ scene, v, lowPower, theme, focus, onZone, lit }: { scene: Scene
         shadow-camera-far={30}
         shadow-bias={-0.0012}
       />
+      <spotLight position={[-7, 7, -6]} angle={0.7} penumbra={1} intensity={theme === 'light' ? 12 : 26} color={theme === 'light' ? '#FFF3E0' : '#8FA6C8'} distance={30} />
       {/* plinth */}
       <RoundedBox args={[9.0, 0.34, 7.6]} radius={0.03} smoothness={2} position={[0, -0.18, 0]} receiveShadow>
         <meshStandardMaterial color={theme === 'light' ? '#D8CFBE' : '#141322'} roughness={0.85} />
@@ -304,20 +342,20 @@ function House({ scene, v, lowPower, theme, focus, onZone, lit }: { scene: Scene
   );
 }
 
-export default function House3D({ scene, v, lowPower, theme, focus, onZone, lit }: { scene: SceneId; v: React.RefObject<AnimValues>; lowPower: boolean; theme: Theme; focus: RoomId; onZone?: (r: RoomId) => void; lit: Record<RoomId, number> }) {
+export default function House3D({ scene, v, lowPower, theme, focus, onZone, lit, progress, journey }: { scene: SceneId; v: React.RefObject<AnimValues>; lowPower: boolean; theme: Theme; focus: RoomId; onZone?: (r: RoomId) => void; lit: Record<RoomId, number>; progress?: React.RefObject<number>; journey?: boolean }) {
   return (
     <Canvas
       shadows={!lowPower}
       dpr={lowPower ? [1, 1.05] : [1, 1.35]}
       gl={{ antialias: false, powerPreference: 'high-performance', alpha: false, toneMapping: THREE.ACESFilmicToneMapping }}
-      camera={{ position: [6.4, 6.6, 8.6], fov: 32, near: 0.5, far: 60 }}
+      camera={{ position: [7.6, 8.0, 10.6], fov: 30, near: 0.5, far: 60 }}
       onCreated={({ gl }) => { gl.toneMappingExposure = theme === 'light' ? 1.0 : 1.1; gl.shadowMap.autoUpdate = false; gl.shadowMap.needsUpdate = true; }}
       style={{ touchAction: 'pan-y' }}
     >
       <Suspense fallback={null}>
         <House scene={scene} v={v} lowPower={lowPower} theme={theme} focus={focus} onZone={onZone} lit={lit} />
       </Suspense>
-      <Controls lowPower={lowPower} />
+      {journey && progress ? <CameraPath progress={progress} /> : <Controls lowPower={lowPower} />}
     </Canvas>
   );
 }

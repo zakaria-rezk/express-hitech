@@ -41,7 +41,19 @@ const ar = {
       cinema: '{room} — الستائر مغلقة، والإضاءة ١٢٪، والشاشة شغالة.',
     },
     sceneAria: '{room} في مشهد {scene}',
-    tapHint: 'دوس على اللمبة أو الستائر أو الشاشة أو التكييف جوّه الغرفة.',
+    tapHint: 'دوس على أي أوضة في البيت تشغّل نورها.',
+    journey: {
+      beats: [
+        'البيت من برّه. اسكرول، والكاميرا هتدخل لوحدها.',
+        'البوابة بتتفتح.',
+        'المدخل — نور الممر بيصحى معاك.',
+        'المعيشة — الإضاءة بتطلع لوحدها.',
+        'غرفة النوم — الستائر بتفتح.',
+        'التراس — التكييف والصوت.',
+        'وبرّه تاني: البيت كله نوّر، والنظام اتسلّح.',
+      ],
+      end: 'خلاص، البيت في إيدك — لفّه واسأل أي أوضة.',
+    },
     parts: {
       lampOff: 'اللمبة مطفية.', lampOn: 'اللمبة شغالة.',
       blindsClosed: 'الستائر مغلقة.', blindsOpen: 'الستائر مفتوحة.',
@@ -161,7 +173,19 @@ const en: typeof ar = {
       cinema: '{room} — blinds closed, light at 12%, screen on, audio at 45%.',
     },
     sceneAria: '{room}, {scene}',
-    tapHint: 'Tap the lamp, the blinds, the screen or the AC inside the room.',
+    tapHint: 'Tap any room in the house to light it.',
+    journey: {
+      beats: [
+        'The house from outside. Scroll, and the camera walks in.',
+        'The gate unlocks.',
+        'The entrance — the corridor light wakes as you pass.',
+        'The living room — the lights come up on their own.',
+        'The bedroom — the blinds open.',
+        'The terrace — climate and audio.',
+        'Back outside: the whole house lit, the system armed.',
+      ],
+      end: 'Yours now. Orbit it and ask any room.',
+    },
     parts: {
       lampOff: 'Lamp off.', lampOn: 'Lamp on.',
       blindsClosed: 'Blinds closed.', blindsOpen: 'Blinds open.',
