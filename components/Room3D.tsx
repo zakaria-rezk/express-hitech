@@ -178,7 +178,7 @@ function CeilingSpots({ v }: { v: React.RefObject<AnimValues> }) {
     const d = Math.min(dt, 0.05);
     const l = v.current?.light ?? 0;
     mats.current.forEach((m) => { if (m) m.emissiveIntensity = damp(m.emissiveIntensity, 0.08 + l * 7, 5, d); });
-    halos.current.forEach((m) => { if (m) m.opacity = damp(m.opacity, l * 0.17, 5, d); });
+    halos.current.forEach((m) => { if (m) m.opacity = damp(m.opacity, l * 0.42, 5, d); });
     if (p1.current) p1.current.intensity = damp(p1.current.intensity, l * 30, 5, d);
     if (p2.current) p2.current.intensity = damp(p2.current.intensity, l * 22, 5, d);
   });
@@ -191,8 +191,8 @@ function CeilingSpots({ v }: { v: React.RefObject<AnimValues> }) {
             <meshStandardMaterial ref={(m) => { mats.current[i] = m; }} color="#1E160C" emissive="#FFDCAE" emissiveIntensity={0.1} toneMapped={false} />
           </mesh>
           <mesh position={[0, -0.16, 0]}>
-            <cylinderGeometry args={[0.06, 0.42, 0.3, 16, 1, true]} />
-            <meshBasicMaterial ref={(m) => { halos.current[i] = m; }} color="#FFD2A0" transparent opacity={0} blending={THREE.AdditiveBlending} side={THREE.DoubleSide} depthWrite={false} toneMapped={false} />
+            <cylinderGeometry args={[0.05, 0.34, 0.26, 16, 1, true]} />
+            <meshBasicMaterial ref={(m) => { halos.current[i] = m; }} color="#FFE7C4" transparent opacity={0} blending={THREE.AdditiveBlending} side={THREE.DoubleSide} depthWrite={false} toneMapped={false} />
           </mesh>
         </group>
       ))}
