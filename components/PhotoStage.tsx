@@ -349,9 +349,9 @@ export default function PhotoStage({ locale = 'ar' }: { locale?: Locale }) {
 
               {d.id === 'ac' && on.ac && (
                 <div className="row-ctl">
-                  <button type="button" className="step" onClick={() => { click(); setSetpoint((v) => Math.min(30, v + 1)); }} aria-label="+">+</button>
+                  <button type="button" className="ac-step" onClick={() => { click(); setSetpoint((v) => Math.min(30, v + 1)); }} aria-label="+">+</button>
                   <span className="ac-num">{setpoint}°</span>
-                  <button type="button" className="step" onClick={() => { click(); setSetpoint((v) => Math.max(16, v - 1)); }} aria-label="−">−</button>
+                  <button type="button" className="ac-step" onClick={() => { click(); setSetpoint((v) => Math.max(16, v - 1)); }} aria-label="−">−</button>
                   <button type="button" className={`mode-chip${mode === 'cool' ? ' is-on' : ''}`} onClick={() => { click(); setMode('cool'); }}>{t.cool}</button>
                   <button type="button" className={`mode-chip${mode === 'warm' ? ' is-on' : ''}`} onClick={() => { click(); setMode('warm'); }}>{t.warm}</button>
                 </div>
