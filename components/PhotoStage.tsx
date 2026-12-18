@@ -25,7 +25,7 @@ const ROOMS: Room[] = [
     defaults: { lights: false, ac: false, blinds: false, screen: false, security: true },
     spots: [
       { d: 'lights', x: 0.067, y: 0.45 },
-      { d: 'blinds', x: 0.75, y: 0.42, w: 0.42, h: 0.48 },
+      { d: 'blinds', x: 0.545, y: 0.225, w: 0.415, h: 0.50 },
       { d: 'screen', x: 0.29, y: 0.48, w: 0.096, h: 0.184 },
       { d: 'ac', x: 0.68, y: 0.055 },
       { d: 'security', x: 0.13, y: 0.72 },
@@ -37,8 +37,7 @@ const ROOMS: Room[] = [
     spots: [
       { d: 'lights', x: 0.487, y: 0.537 },
       { d: 'ac', x: 0.53, y: 0.14 },
-      { d: 'screen', x: 0.145, y: 0.30, w: 0.13, h: 0.20 },
-      { d: 'blinds', x: 0.80, y: 0.34, w: 0.18, h: 0.44 },
+      { d: 'screen', x: 0.145, y: 0.255, w: 0.115, h: 0.17 },
       { d: 'security', x: 0.678, y: 0.375 },
     ],
   },
@@ -47,9 +46,8 @@ const ROOMS: Room[] = [
     defaults: { lights: true, ac: false, blinds: false, screen: false, security: true },
     spots: [
       { d: 'lights', x: 0.62, y: 0.055 },
-      { d: 'blinds', x: 0.045, y: 0.27, w: 0.13, h: 0.42 },
+      { d: 'blinds', x: 0.005, y: 0.06, w: 0.145, h: 0.64 },
       { d: 'ac', x: 0.35, y: 0.06 },
-      { d: 'screen', x: 0.30, y: 0.30, w: 0.12, h: 0.18 },
       { d: 'security', x: 0.885, y: 0.22 },
     ],
   },
@@ -59,7 +57,6 @@ const ROOMS: Room[] = [
     spots: [
       { d: 'lights', x: 0.438, y: 0.465 },
       { d: 'blinds', x: 0.10, y: 0.10, w: 0.34, h: 0.30 },
-      { d: 'screen', x: 0.75, y: 0.40, w: 0.18, h: 0.26 },
       { d: 'ac', x: 0.55, y: 0.08 },
       { d: 'security', x: 0.93, y: 0.30 },
     ],
@@ -209,7 +206,7 @@ export default function PhotoStage({ locale = 'ar' }: { locale?: Locale }) {
         </div>
 
         <div className="switches" role="group" aria-label={t.devices}>
-          {DEVICES.map((d) => (
+          {DEVICES.filter((d) => spot(d.id)).map((d) => (
             <button
               key={d.id}
               type="button"
