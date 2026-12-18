@@ -22,7 +22,7 @@ export default function Motion() {
       ctx = gsap.context(() => {
         if (!reduced) {
           const tl = gsap.timeline({ delay: 0.05 });
-          tl.to('.m-hero > *', { opacity: 1, y: 0, duration: 0.85, stagger: 0.08 });
+          tl.to('.m-hero > *', { y: 0, duration: 0.85, stagger: 0.08 });
           tl.to('.m-demo', { opacity: 1, y: 0, duration: 0.9 }, '-=0.5');
         } else {
           gsap.set('.m-hero > *, .m-demo', { opacity: 1, y: 0 });

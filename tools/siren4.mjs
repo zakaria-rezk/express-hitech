@@ -1,0 +1,22 @@
+import puppeteer from 'puppeteer-core';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage','--autoplay-policy=no-user-gesture-required']});
+const wait=(ms)=>new Promise(r=>setTimeout(r,ms));
+const p=await b.newPage(); await p.setViewport({width:1440,height:900});
+p.on('pageerror',e=>console.log('PAGEERROR:',e.message));
+p.on('console',m=>{ if(m.type()==='error') console.log('CONSOLE:',m.text().slice(0,160)); });
+await p.goto('http://localhost:3111/',{waitUntil:'networkidle2'}); await wait(2500);
+await p.evaluate(()=>document.querySelector('.photo-stage').scrollIntoView({block:'center'})); await wait(800);
+await p.evaluate(()=>{const r=[...document.querySelectorAll('.switch-row')].find(x=>(x.textContent||'').includes('الإنذار')); const t=r.querySelector('.sw-toggle'); if(t.getAttribute('aria-checked')!=='true') t.click();});
+await wait(800);
+const info = await p.evaluate(()=>{
+  const b=document.querySelector('.test-siren');
+  const r=b.getBoundingClientRect();
+  const cs=getComputedStyle(b);
+  const top=document.elementFromPoint(r.x+r.width/2, r.y+r.height/2);
+  return {w:r.width,h:r.height, pe:cs.pointerEvents, vis:cs.visibility, top:top?top.className+'|'+top.tagName:null, muted:localStorage.getItem('eh-muted')};
+});
+console.log('btn', JSON.stringify(info));
+await p.evaluate(()=>document.querySelector('.test-siren').click());
+await wait(800);
+console.log('after', await p.evaluate(()=>({on:document.querySelector('.siren-flash').dataset.on})));
+await b.close();

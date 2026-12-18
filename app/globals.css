@@ -347,7 +347,8 @@ a.row-v:hover{color:var(--orange)}
 :focus-visible{outline:2px solid var(--orange);outline-offset:3px}
 
 /* ---------- motion bootstrap ---------- */
-html.motion .m-hero > *, html.motion .m-demo{opacity:0;transform:translateY(16px)}
+html.motion .m-hero > *{transform:translateY(14px)}
+html.motion .m-demo{opacity:0;transform:translateY(16px)}
 html.motion [data-reveal]{opacity:0;transform:translateY(18px)}
 
 /* ---------- demo head ---------- */

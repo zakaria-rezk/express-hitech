@@ -3,7 +3,7 @@ const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless
 async function grab(w,h,i,file,all){
   const p=await b.newPage();
   await p.setViewport({width:w,height:h,deviceScaleFactor:w<500?2:1,isMobile:w<500,hasTouch:w<500});
-  await p.goto('https://express-hitech.vercel.app/',{waitUntil:'networkidle2',timeout:60000});
+  await p.goto('http://localhost:3111/',{waitUntil:'networkidle2',timeout:60000});
   await new Promise(r=>setTimeout(r,1700));
   await p.evaluate((idx)=>{document.querySelector('.photo-stage').scrollIntoView({block:'center'}); const btns=[...document.querySelectorAll('.panel .room-btn')]; if(btns[idx]) btns[idx].click();},i);
   await new Promise(r=>setTimeout(r,900));
