@@ -76,7 +76,7 @@ export default function PlanStage() {
                 </g>
                 <path d={r.d} fill="none" stroke={i === active ? '#EE8F2B' : 'rgba(243,238,230,.3)'} strokeWidth={i === active ? 0.55 : 0.3} />
                 <circle cx={r.light[0]} cy={r.light[1]} r="0.9" fill={i === active ? '#FFE6BE' : 'rgba(243,238,230,.35)'} />
-                <text x={r.x + 1.6} y={r.y + 3.4} textAnchor="start" className="plan-label">{r.label}</text>
+                <text x={r.x + r.w - 1.8} y={r.y + 3.6} textAnchor="start" className="plan-label">{r.label}</text>
               </g>
             ))}
           </svg>
