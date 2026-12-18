@@ -42,7 +42,7 @@ const ROOMS: Room[] = [
     devices: ['lights', 'security', 'music'],
     spots: [
       { d: 'lights', x: 0.485, y: 0.515 },
-      { d: 'security', x: 0.578, y: 0.3225 },
+      { d: 'security', x: 0.673, y: 0.474 },
     ],
   },
   {
@@ -314,6 +314,7 @@ export default function PhotoStage({ locale = 'ar' }: { locale?: Locale }) {
               key={d.id}
               type="button"
               className="hotspot"
+              data-device={d.id}
               style={{ left: pct(s.x + (s.w ? s.w / 2 : 0)), top: pct(s.y + (s.h ? s.h / 2 : 0)) }}
               aria-pressed={on[d.id]}
               aria-label={`${d[locale]}: ${on[d.id] ? t.on : t.off}`}

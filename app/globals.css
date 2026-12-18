@@ -856,3 +856,12 @@ html[dir="ltr"] .switch-row[aria-checked="true"] .sw-knob{transform:translateX(1
 @media (max-width:640px){
   .photo-frame{transform:scale(var(--m-zoom,1.12));transform-origin:var(--m-origin,50% 46%)}
 }
+
+/* a ring on a small real device must sit on the lens, not cover the device */
+.hs-ring{position:absolute;inset:0;margin:auto}
+.hotspot[data-device="security"] .hs-ring{width:15px;height:15px}
+.hotspot[data-device="security"][aria-pressed="true"] .hs-ring{box-shadow:0 0 0 2px rgba(238,143,43,.20),0 0 9px rgba(238,143,43,.55)}
+@media (max-width:640px){
+  .hotspot[data-device="security"] .hs-ring{width:7px;height:7px}
+  .hotspot[data-device="security"][aria-pressed="true"] .hs-ring{box-shadow:0 0 0 1px rgba(238,143,43,.22),0 0 5px rgba(238,143,43,.5)}
+}
