@@ -24,7 +24,7 @@ type Room = {
 const ROOMS: Room[] = [
   {
     id: 'living', ar: 'المعيشة', en: 'Living room', photo: '/photos/stage-living.jpg', ratio: 1600 / 1068,
-    defaults: { lights: false, ac: false, blinds: false, screen: false, security: true },
+    defaults: { lights: false, ac: false, blinds: true, screen: false, security: true },
     devices: ['lights', 'blinds', 'screen'],
     spots: [
       { d: 'lights', x: 0.067, y: 0.47 },
@@ -33,7 +33,7 @@ const ROOMS: Room[] = [
   },
   {
     id: 'bedroom', ar: 'غرفة النوم', en: 'Bedroom', photo: '/photos/r19751426.jpg', ratio: 1313 / 875,
-    defaults: { lights: false, ac: false, blinds: false, screen: false, security: true },
+    defaults: { lights: false, ac: false, blinds: true, screen: false, security: true },
     devices: ['lights', 'blinds', 'screen', 'security'],
     spots: [
       { d: 'lights', x: 0.485, y: 0.515 },
@@ -43,14 +43,14 @@ const ROOMS: Room[] = [
   },
   {
     id: 'kitchen', ar: 'المطبخ', en: 'Kitchen', photo: '/photos/r19227245.jpg', ratio: 1313 / 875,
-    defaults: { lights: true, ac: false, blinds: false, screen: false, security: true },
+    defaults: { lights: true, ac: false, blinds: true, screen: false, security: true },
     devices: ['lights', 'blinds'],
     spots: [
     ],
   },
   {
     id: 'terrace', ar: 'التراس', en: 'Terrace', photo: '/photos/r18331431.jpg', ratio: 1336 / 860,
-    defaults: { lights: true, ac: false, blinds: false, screen: false, security: true },
+    defaults: { lights: true, ac: false, blinds: true, screen: false, security: true },
     devices: ['lights', 'blinds'],
     spots: [
       { d: 'lights', x: 0.43, y: 0.42 },
@@ -67,9 +67,9 @@ const DEVICES: { id: Device; ar: string; en: string }[] = [
 ];
 
 const SCENES: { id: string; ar: string; en: string; set: Record<Device, boolean> }[] = [
-  { id: 'morning', ar: 'الصباح', en: 'Morning', set: { lights: false, ac: false, blinds: false, screen: false, security: true } },
-  { id: 'evening', ar: 'المساء', en: 'Evening', set: { lights: true, ac: true, blinds: true, screen: true, security: true } },
-  { id: 'away', ar: 'وضع الغياب', en: 'Away', set: { lights: false, ac: false, blinds: true, screen: false, security: true } },
+  { id: 'morning', ar: 'الصباح', en: 'Morning', set: { lights: false, ac: false, blinds: true, screen: false, security: true } },
+  { id: 'evening', ar: 'المساء', en: 'Evening', set: { lights: true, ac: true, blinds: false, screen: true, security: true } },
+  { id: 'away', ar: 'وضع الغياب', en: 'Away', set: { lights: false, ac: false, blinds: false, screen: false, security: true } },
 ];
 
 const COPY = {
@@ -116,7 +116,7 @@ export default function PhotoStage({ locale = 'ar' }: { locale?: Locale }) {
         )}
 
         {/* blinds closed: the daylight through the glass drops, the room cools and flattens */}
-        <div className="blinds-veil" data-on={on.blinds} aria-hidden="true" />
+        <div className="blinds-veil" data-on={!on.blinds} aria-hidden="true" />
 
         {/* screen: the panel plus the light it throws on wall and floor */}
         {spot('screen') && (
