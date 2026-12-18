@@ -717,3 +717,10 @@ html[dir="ltr"] .switch-row[aria-checked="true"] .sw-knob{transform:translateX(1
   .photo-box{width:auto!important;height:min(52vh,520px);max-height:none;flex:0 0 auto}
   .panel{width:calc(100vw - 16px)}
 }
+
+/* stage grid: the photo may be wider than the viewport without moving the panel */
+.photo-stage{grid-template-columns:minmax(0,1fr);justify-items:center}
+.photo-stage .panel{justify-self:center}
+@media (max-width:900px){
+  .photo-box{height:min(44vh,460px)!important}
+}
