@@ -42,7 +42,7 @@ const ROOMS: Room[] = [
     devices: ['lights', 'security', 'music'],
     spots: [
       { d: 'lights', x: 0.485, y: 0.515 },
-      { d: 'security', x: 0.674, y: 0.47 },
+      { d: 'security', x: 0.578, y: 0.3225 },
     ],
   },
   {
