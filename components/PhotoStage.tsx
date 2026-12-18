@@ -224,12 +224,6 @@ export default function PhotoStage({ locale = 'ar' }: { locale?: Locale }) {
         {spot('ac') && (
           <>
             <div
-              className="ac-vent"
-              data-on={on.ac}
-              style={{ left: pct(spot('ac')!.x), top: pct(spot('ac')!.y) }}
-              aria-hidden="true"
-            />
-            <div
               className="fx ac-haze"
               data-on={on.ac}
               style={{ opacity: on.ac ? 0.35 + acStrength * 0.5 : 0, background: `radial-gradient(38% 46% at ${pct(spot('ac')!.x)} ${pct(spot('ac')!.y + 0.16)}, ${mode === 'cool' ? 'rgba(176,214,255,.42)' : 'rgba(255,206,150,.34)'}, transparent 76%)` }}
@@ -282,7 +276,10 @@ export default function PhotoStage({ locale = 'ar' }: { locale?: Locale }) {
         )}
 
         {/* camera recording dot, and the armed alarm settling the frame */}
-        {room.devices.includes('camera') && <span className="cam-dot" data-on={on.camera} aria-hidden="true" />}
+        {room.devices.includes('camera') && (<>
+          <span className="cam-dot" data-on={on.camera} aria-hidden="true" />
+          <span className="cam-live" data-on={on.camera} aria-hidden="true">{locale === 'ar' ? 'كاميرا مباشرة' : 'LIVE'}</span>
+        </>)}
         {room.devices.includes('alarm') && <div className="fx alarm-dim" data-on={on.alarm} />}
         <div className="fx siren-flash" data-on={sirenOn} />
 
@@ -329,7 +326,7 @@ export default function PhotoStage({ locale = 'ar' }: { locale?: Locale }) {
 
         <div className="switches" role="group" aria-label={t.devices}>
           {DEVICES.filter((d) => room.devices.includes(d.id)).map((d) => (
-            <div key={d.id} className="switch-row">
+            <div key={d.id} className="switch-row" data-device={d.id}>
               <button
                 type="button"
                 role="switch"

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import '../globals.css';
+import '../panel.css';
 import { amiri, plexAr, fraunces, inter } from '@/lib/fonts';
 
 const SITE = process.env.SITE_URL || 'https://express-hitech.vercel.app';

@@ -1,0 +1,34 @@
+/* device panel layout: two equal columns on desktop, one per row on phones */
+.panel{left:2.2%!important;right:auto!important;transform:none!important;bottom:2.2%!important;
+  width:min(700px,93%)!important;max-width:700px!important;padding:.7rem .8rem!important;
+  display:flex;flex-direction:column;gap:.45rem}
+.panel-foot{display:none!important}
+.switches{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;
+  align-items:stretch;grid-auto-rows:1fr}
+.switch-row{min-width:0;min-height:0;align-self:stretch;padding:.4rem .5rem!important;gap:3px!important;
+  justify-content:space-between}
+.switch-row[data-device="ac"]{grid-column:1 / -1;order:99}
+.sw-toggle{display:flex;align-items:center;gap:.45rem;width:100%;min-width:0}
+.sw-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw-state{white-space:nowrap;flex:0 0 auto}
+.row-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;font-size:.7rem}
+.switch-row[data-device="ac"] .row-ctl{gap:.4rem}
+.ac-step{width:18px!important;height:18px!important;padding:0!important;line-height:16px!important;font-size:.7rem!important;flex:0 0 auto}
+.mode-chip{font-size:.64rem!important;padding:1px 6px!important;white-space:nowrap}
+.level{width:64px!important;min-width:0}
+.sound-toggle{align-self:flex-end;margin-block-start:0!important;font-size:.68rem}
+.test-siren{font-size:.68rem;padding:.15rem .55rem;white-space:nowrap}
+.cam-dot{inset-block-start:11%!important;inset-inline-end:3%!important}
+.cam-live{position:absolute;inset-block-start:calc(11% + 1px);inset-inline-end:calc(3% + 14px);font-size:.62rem;
+  letter-spacing:.08em;color:#FFD9D4;background:rgba(12,10,18,.55);padding:1px 6px;border-radius:999px;opacity:0;transition:opacity .4s}
+.cam-live[data-on="true"]{opacity:1}
+@media (max-width:640px){
+  .panel{left:3%!important;width:94%!important;bottom:2%!important}
+  .switches{grid-template-columns:1fr!important;grid-auto-rows:auto;gap:5px!important}
+  .switch-row{flex-direction:row-reverse;align-items:center;gap:.5rem!important;min-height:50px}
+  .switch-row[data-device="ac"],.switch-row[data-device="alarm"]{flex-direction:column;align-items:stretch}
+  .switch-row[data-device="alarm"] .test-siren{align-self:flex-start;margin-block-start:2px}
+  .switch-row .row-ctl{width:auto;flex-wrap:nowrap;justify-content:flex-start}
+  .switch-row[data-device="ac"] .row-ctl{width:100%;flex-wrap:wrap;justify-content:flex-end}
+  .sw-toggle{width:auto;flex:1;justify-content:flex-end}
+}
