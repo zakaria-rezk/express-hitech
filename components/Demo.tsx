@@ -5,13 +5,20 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { copy, type Locale } from '@/lib/copy';
 import { scenes, sceneIds, roomIds, pct, type SceneId, type RoomId } from '@/lib/scenes';
-import type { AnimValues } from './Room3D';
+import type { AnimValues } from './House3D';
 
-const Room3D = dynamic(() => import('./Room3D'), { ssr: false });
+const Room3D = dynamic(() => import('./House3D'), { ssr: false });
 
 type Props = { locale: Locale };
 
 const initialScene: SceneId = 'evening';
+
+const SCENE_LIT: Record<SceneId, Record<RoomId, number>> = {
+  morning: { living: 0, kitchen: 0.12, bedroom: 0, terrace: 0 },
+  away: { living: 0, kitchen: 0, bedroom: 0, terrace: 0 },
+  evening: { living: 0.85, kitchen: 0.62, bedroom: 0.4, terrace: 0.55 },
+  cinema: { living: 0.1, kitchen: 0.05, bedroom: 0.05, terrace: 0.12 },
+};
 
 export default function Demo({ locale }: Props) {
   const t = copy[locale].demo;
@@ -32,6 +39,7 @@ export default function Demo({ locale }: Props) {
     climate: 1,
   });
   const [manual, setManual] = useState<string | null>(null);
+  const [lit, setLit] = useState<Record<RoomId, number>>({ living: 0.85, kitchen: 0.62, bedroom: 0.4, terrace: 0.55 });
   const num = useRef({ light: scenes[initialScene].light, shade: scenes[initialScene].shade, audio: scenes[initialScene].audio });
   const cells = useRef<Record<'light' | 'shade' | 'audio', HTMLSpanElement | null>>({ light: null, shade: null, audio: null });
   const first = useRef(true);
@@ -101,6 +109,26 @@ export default function Demo({ locale }: Props) {
     return () => { tl.kill(); };
   }, [scene, paintNumbers]);
 
+  useEffect(() => {
+    const base: Record<RoomId, number> = { ...SCENE_LIT[scene] };
+    const dur = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.9;
+    const proxy = { ...lit };
+    gsap.to(proxy, {
+      ...base, duration: dur, ease: 'power2.inOut',
+      onUpdate: () => setLit({ ...proxy }),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scene]);
+
+  const onZone = useCallback((zone: RoomId) => {
+    const next = lit[zone] > 0.15 ? 0 : 0.9;
+    const proxy = { ...lit };
+    const dur = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.8;
+    gsap.to(proxy, { [zone]: next, duration: dur, ease: 'power2.inOut', onUpdate: () => setLit({ ...proxy }) });
+    setManual(`${t.rooms[zone]} — ${next > 0 ? t.parts.lampOn : t.parts.lampOff}`);
+    setRoom(zone);
+  }, [lit, t]);
+
   const onPart = useCallback((part: 'lamp' | 'blinds' | 'tv' | 'ac') => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const dur = reduced ? 0 : 0.9;
@@ -161,7 +189,7 @@ export default function Demo({ locale }: Props) {
 
         <div className="canvas-hold" ref={holdRef}>
           {inView && gl === 'ok' ? (
-            <Room3D room={room} scene={scene} v={anim} lowPower={lowPower} theme={theme} onPart={onPart} />
+            <Room3D scene={scene} v={anim} lowPower={lowPower} theme={theme} focus={room} onZone={onZone} lit={lit} />
           ) : (
             <img className="poster" src={`/room-${scene}.jpg`} alt={t.fallback.replace('{scene}', t.scenes[scene])} width={1280} height={800} />
           )}
