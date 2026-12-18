@@ -16,8 +16,9 @@ type Room = {
   // switches in the panel; a ring is drawn only where a spot marks a real object
   devices: Device[];
   spots: Spot[];
-  mCrop: string;
-  photoClosed?: string;
+  mZoom: number;
+  mOrigin: string;
+  shut?: string;
 };
 
 // Every coordinate is a fraction of the photograph itself, never of the screen.
@@ -25,7 +26,7 @@ type Room = {
 // a hotspot lands on the same object at 390 as at 1440.
 const ROOMS: Room[] = [
   {
-    id: 'living', ar: 'المعيشة', en: 'Living room', photo: '/photos/stage-living.jpg', ratio: 1600 / 1068, mCrop: '34% 46%', photoClosed: '/photos/living-closed.jpg',
+    id: 'living', ar: 'المعيشة', en: 'Living room', photo: '/photos/stage-living.jpg', ratio: 1600 / 1068, mZoom: 1.18, mOrigin: '42% 48%', shut: '/photos/living-shut.webp',
     defaults: { lights: false, ac: false, blinds: true, screen: false, security: true, camera: false, alarm: false, music: false },
     devices: ['lights', 'ac', 'blinds', 'screen', 'camera', 'alarm', 'music'],
     spots: [
@@ -36,27 +37,26 @@ const ROOMS: Room[] = [
     ],
   },
   {
-    id: 'bedroom', ar: 'غرفة النوم', en: 'Bedroom', photo: '/photos/r19751426.jpg', ratio: 1313 / 875, mCrop: '42% 46%',
-    defaults: { lights: false, ac: false, blinds: true, screen: false, security: true, camera: false, alarm: false, music: false },
-    devices: ['lights', 'blinds', 'screen', 'security', 'music'],
+    id: 'bedroom', ar: 'غرفة النوم', en: 'Bedroom', photo: '/photos/r19751426.jpg', ratio: 1313 / 875, mZoom: 1.15, mOrigin: '52% 56%',
+    defaults: { lights: false, ac: false, blinds: false, screen: false, security: true, camera: false, alarm: false, music: false },
+    devices: ['lights', 'security', 'music'],
     spots: [
       { d: 'lights', x: 0.485, y: 0.515 },
-      { d: 'screen', x: 0.045, y: 0.22, w: 0.10, h: 0.17 },
       { d: 'security', x: 0.674, y: 0.47 },
     ],
   },
   {
-    id: 'kitchen', ar: 'المطبخ', en: 'Kitchen', photo: '/photos/r19227245.jpg', ratio: 1313 / 875, mCrop: '18% 46%',
-    defaults: { lights: true, ac: false, blinds: true, screen: false, security: true, camera: false, alarm: false, music: false },
-    devices: ['lights', 'blinds'],
+    id: 'kitchen', ar: 'المطبخ', en: 'Kitchen', photo: '/photos/r19227245.jpg', ratio: 1313 / 875, mZoom: 1.16, mOrigin: '20% 50%',
+    defaults: { lights: true, ac: false, blinds: false, screen: false, security: true, camera: false, alarm: false, music: false },
+    devices: ['lights', 'music'],
     spots: [
-      { d: 'blinds', x: 0.0, y: 0.0, w: 0.155, h: 0.62, clip: 'polygon(0% 0%, 100% 0%, 100% 96%, 0% 100%)' },
+      { d: 'lights', x: 0.578, y: 0.352 },
     ],
   },
   {
-    id: 'terrace', ar: 'التراس', en: 'Terrace', photo: '/photos/r18331431.jpg', ratio: 1336 / 860, mCrop: '44% 46%',
-    defaults: { lights: true, ac: false, blinds: true, screen: false, security: true, camera: false, alarm: false, music: false },
-    devices: ['lights', 'blinds', 'music'],
+    id: 'terrace', ar: 'التراس', en: 'Terrace', photo: '/photos/r18331431.jpg', ratio: 1336 / 860, mZoom: 1.15, mOrigin: '46% 56%',
+    defaults: { lights: true, ac: false, blinds: false, screen: false, security: true, camera: false, alarm: false, music: false },
+    devices: ['lights', 'music'],
     spots: [
       { d: 'lights', x: 0.43, y: 0.42 },
     ],
@@ -199,7 +199,19 @@ export default function PhotoStage({ locale = 'ar' }: { locale?: Locale }) {
 
   return (
     <div className="stage photo-stage">
-      <div className="photo-box" data-closed={room.photoClosed ? blindFrac > 0.45 : false} style={{ aspectRatio: `${room.ratio}`, ["--m-crop" as string]: room.mCrop }}>
+      <div
+        className="photo-box"
+        style={{
+          aspectRatio: `${room.ratio}`,
+          ["--r" as string]: room.ratio,
+          ["--m-zoom" as string]: room.mZoom,
+          ["--m-origin" as string]: room.mOrigin,
+        }}
+      >
+        {/* the inner frame keeps the photograph's own aspect ratio at every width, so a
+            fraction of the photograph is the same point on the object on any screen */}
+        <div className="photo-inner">
+        <div className="photo-frame">
         <img
           className="photo-img"
           src={room.photo}
@@ -212,13 +224,14 @@ export default function PhotoStage({ locale = 'ar' }: { locale?: Locale }) {
           loading={room.id === 'living' ? 'eager' : 'lazy'}
           decoding="async"
         />
-        {room.photoClosed && (
+        {/* the blind is the room's own sheer curtain, denser: the same photograph,
+            blurred and lifted inside the curtain's own outline, cross-faded in */}
+        {room.shut && (
           <img
-            className="photo-img photo-closed"
-            src={room.photoClosed}
+            className="photo-shut"
+            src={room.shut}
             alt=""
             aria-hidden="true"
-            loading="lazy"
             decoding="async"
             style={{ opacity: blindFrac }}
           />
@@ -260,29 +273,6 @@ export default function PhotoStage({ locale = 'ar' }: { locale?: Locale }) {
             />
           </>
         )}
-
-        {/* blinds: fabric in the glass's own perspective, travelling from the headrail */}
-        {spot('blinds') && !room.photoClosed && (
-          <div
-            className="blinds-clip"
-            aria-hidden="true"
-            style={{
-              left: pct(spot('blinds')!.x), top: pct(spot('blinds')!.y),
-              width: pct(spot('blinds')!.w ?? 0.2), height: pct(spot('blinds')!.h ?? 0.3),
-              clipPath: spot('blinds')!.clip,
-            }}
-          >
-            <div
-              className="blinds-sheet"
-              style={{
-                transform: `perspective(1400px) rotateY(-3.2deg) skewY(-1.1deg) translateY(${-104 + blindFrac * 104}%)`,
-                backgroundPosition: '0 0, 0 0, 0 0, 0 ' + (blindFrac * 30) + '%',
-              }}
-            />
-            <div className="blinds-glow" style={{ opacity: on.blinds ? 0.35 + blindFrac * 0.45 : 0 }} />
-          </div>
-        )}
-        <div className="blinds-veil" data-on={blindFrac > 0.15} style={{ opacity: blindFrac }} aria-hidden="true" />
 
         {/* screen: the panel plus the light it throws on wall and floor */}
         {spot('screen') && (
@@ -334,6 +324,8 @@ export default function PhotoStage({ locale = 'ar' }: { locale?: Locale }) {
             </button>
           );
         })}
+        </div>
+        </div>
       </div>
 
       <div className="panel">
