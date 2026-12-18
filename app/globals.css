@@ -724,3 +724,28 @@ html[dir="ltr"] .switch-row[aria-checked="true"] .sw-knob{transform:translateX(1
 @media (max-width:900px){
   .photo-box{height:min(44vh,460px)!important}
 }
+
+/* ---------- full-bleed photo stage, floating controls ---------- */
+.photo-stage{position:relative;height:100vh;display:block;background:#07070E;overflow:hidden}
+.photo-fill{position:absolute;inset:0;overflow:hidden}
+.photo-box{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:max(100vw, calc(100vh * 1.4981));
+  height:auto;max-height:none;
+}
+.photo-box .photo-img{width:100%;height:100%;object-fit:cover;display:block}
+.panel{position:absolute;left:50%;transform:translateX(-50%);bottom:clamp(10px,2.4vh,26px);margin:0;z-index:6}
+/* quieter hotspots */
+.photo-box .hotspot{width:clamp(15px,1.35vw,19px);height:clamp(15px,1.35vw,19px)}
+.hs-ring{border:1px solid rgba(255,255,255,.62);box-shadow:0 1px 6px rgba(0,0,0,.45);background:rgba(255,255,255,.06)}
+.hotspot[aria-pressed="true"] .hs-ring{border-color:rgba(238,143,43,.95);box-shadow:0 0 0 3px rgba(238,143,43,.18),0 1px 8px rgba(0,0,0,.4);background:rgba(238,143,43,.14)}
+.hotspot:hover .hs-ring,.hotspot:focus-visible .hs-ring{transform:scale(1.15)}
+/* ambient level so the lights switch always reads */
+.ambient-off{background:rgba(16,18,32,.20);mix-blend-mode:multiply}
+.ambient-on{background:rgba(255,196,130,.10);mix-blend-mode:soft-light}
+/* blinds: slats clipped to the window, no light leaks outside it */
+.blinds-rect{position:absolute;overflow:hidden}
+@media (max-width:900px){
+  .photo-box{width:max(100vw, calc(100vh * 1.4981))}
+  .panel{bottom:8px;width:calc(100vw - 14px)}
+}

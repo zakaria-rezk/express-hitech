@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import type { Locale } from '@/lib/copy';
 
 type Device = 'lights' | 'ac' | 'blinds' | 'screen' | 'security';
-type Spot = { d: Device; x: number; y: number; w?: number; h?: number };
+type Spot = { d: Device; x: number; y: number; w?: number; h?: number; clip?: string };
 
 type Room = {
   id: string;
@@ -16,49 +16,42 @@ type Room = {
   spots: Spot[];
 };
 
-// Every coordinate below is a fraction of the photograph itself (0..1), never of
-// the screen. The frame keeps the photo's aspect ratio, so a hotspot lands on the
-// same object at 390 as at 1440.
+// Every coordinate is a fraction of the photograph itself, never of the screen.
+// The frame keeps the photo's aspect ratio and crops it to fill the viewport, so
+// a hotspot lands on the same object at 390 as at 1440.
 const ROOMS: Room[] = [
   {
     id: 'living', ar: 'المعيشة', en: 'Living room', photo: '/photos/stage-living.jpg', ratio: 1600 / 1068,
     defaults: { lights: false, ac: false, blinds: false, screen: false, security: true },
     spots: [
-      { d: 'lights', x: 0.067, y: 0.45 },
-      { d: 'blinds', x: 0.545, y: 0.225, w: 0.415, h: 0.50 },
-      { d: 'screen', x: 0.29, y: 0.48, w: 0.096, h: 0.184 },
-      { d: 'ac', x: 0.68, y: 0.055 },
-      { d: 'security', x: 0.13, y: 0.72 },
+      { d: 'lights', x: 0.067, y: 0.47 },
+      { d: 'blinds', x: 0.545, y: 0.20, w: 0.39, h: 0.53, clip: 'polygon(0% 8%, 100% 2%, 100% 90%, 0% 100%)' },
+      { d: 'screen', x: 0.245, y: 0.405, w: 0.09, h: 0.165 },
+      { d: 'security', x: 0.055, y: 0.695 },
     ],
   },
   {
     id: 'bedroom', ar: 'غرفة النوم', en: 'Bedroom', photo: '/photos/r19751426.jpg', ratio: 1313 / 875,
     defaults: { lights: false, ac: false, blinds: false, screen: false, security: true },
     spots: [
-      { d: 'lights', x: 0.487, y: 0.537 },
-      { d: 'ac', x: 0.53, y: 0.14 },
-      { d: 'screen', x: 0.145, y: 0.255, w: 0.115, h: 0.17 },
-      { d: 'security', x: 0.678, y: 0.375 },
+      { d: 'lights', x: 0.485, y: 0.515 },
+      { d: 'screen', x: 0.045, y: 0.22, w: 0.10, h: 0.17 },
+      { d: 'security', x: 0.695, y: 0.345 },
     ],
   },
   {
     id: 'kitchen', ar: 'المطبخ', en: 'Kitchen', photo: '/photos/r19227245.jpg', ratio: 1313 / 875,
     defaults: { lights: true, ac: false, blinds: false, screen: false, security: true },
     spots: [
-      { d: 'lights', x: 0.62, y: 0.055 },
-      { d: 'blinds', x: 0.005, y: 0.06, w: 0.145, h: 0.64 },
-      { d: 'ac', x: 0.35, y: 0.06 },
-      { d: 'security', x: 0.885, y: 0.22 },
+      { d: 'blinds', x: 0.0, y: 0.0, w: 0.155, h: 0.62 },
+      { d: 'lights', x: 0.40, y: 0.045 },
     ],
   },
   {
     id: 'terrace', ar: 'التراس', en: 'Terrace', photo: '/photos/r18331431.jpg', ratio: 1336 / 860,
     defaults: { lights: true, ac: false, blinds: false, screen: false, security: true },
     spots: [
-      { d: 'lights', x: 0.438, y: 0.465 },
-      { d: 'blinds', x: 0.10, y: 0.10, w: 0.34, h: 0.30 },
-      { d: 'ac', x: 0.55, y: 0.08 },
-      { d: 'security', x: 0.93, y: 0.30 },
+      { d: 'lights', x: 0.43, y: 0.42 },
     ],
   },
 ];
@@ -99,6 +92,10 @@ export default function PhotoStage({ locale = 'ar' }: { locale?: Locale }) {
       <div className="photo-box" style={{ aspectRatio: `${room.ratio}` }}>
         <img className="photo-img" src={room.photo} alt={`${room[locale]} — ${t.note}`} width={1600} height={1068} />
 
+        {/* ambient level: off is a touch cooler and darker, on lifts it warm */}
+        <div className="fx ambient-off" data-on={!on.lights} />
+        <div className="fx ambient-on" data-on={on.lights} />
+
         {/* lights: warm pool from the fixture, and the shadow it throws */}
         {spot('lights') && (
           <>
@@ -120,7 +117,11 @@ export default function PhotoStage({ locale = 'ar' }: { locale?: Locale }) {
         {spot('blinds') && (
           <div
             className="blinds-rect"
-            style={{ left: pct(spot('blinds')!.x), top: pct(spot('blinds')!.y), width: pct(spot('blinds')!.w ?? 0.2), height: pct(spot('blinds')!.h ?? 0.3) }}
+            style={{
+              left: pct(spot('blinds')!.x), top: pct(spot('blinds')!.y),
+              width: pct(spot('blinds')!.w ?? 0.2), height: pct(spot('blinds')!.h ?? 0.3),
+              clipPath: spot('blinds')!.clip,
+            }}
           >
             <div className="blinds-slats" data-on={on.blinds} />
             <div className="blinds-dim" data-on={on.blinds} />
@@ -173,7 +174,7 @@ export default function PhotoStage({ locale = 'ar' }: { locale?: Locale }) {
               key={d.id}
               type="button"
               className="hotspot"
-              style={{ left: pct(s.x), top: pct(s.y) }}
+              style={{ left: pct(s.x + (s.w ? s.w / 2 : 0)), top: pct(s.y + (s.h ? s.h / 2 : 0)) }}
               aria-pressed={on[d.id]}
               aria-label={`${d[locale]}: ${on[d.id] ? t.on : t.off}`}
               onClick={() => set(d.id)}
