@@ -37,6 +37,12 @@ export default function PlanStage() {
     <div className="plan-stage" ref={wrap}>
       <div className="plan-sticky">
         <div className="plan-wrap">
+          <aside className="plan-list" aria-hidden="true">
+            {ROOMS.map((r, i) => (
+              <span key={r.id} className={i === active ? 'on' : i < active ? 'done' : ''}>{r.label}</span>
+            ))}
+          </aside>
+          <div className="plan-hero">
           <svg viewBox="0 0 80 70" className="plan-svg" role="img" aria-label="مخطط البيت من أعلى، وكل غرفة تنوّر بصورتها">
             <defs>
               {ROOMS.map((r) => (
@@ -63,14 +69,14 @@ export default function PlanStage() {
                     x={r.x} y={r.y} width={r.w} height={r.h}
                     preserveAspectRatio="xMidYMid slice"
                     className="plan-photo-img"
-                    opacity={i === active ? 0.92 : i < active ? 0.4 : 0}
+                    opacity={i === active ? 0.95 : i < active ? 0.72 : 0}
                   />
-                  <rect x={r.x} y={r.y} width={r.w} height={r.h} fill={`url(#light-${r.id})`} opacity={i === active ? 1 : 0.5} />
-                  <rect x={r.x} y={r.y} width={r.w} height={r.h} fill="#0B0A12" opacity={i === active ? 0.12 : 0.55} />
+                  <rect x={r.x} y={r.y} width={r.w} height={r.h} fill={`url(#light-${r.id})`} opacity={i === active ? 1 : i < active ? 0.55 : 0} />
+                  <rect x={r.x} y={r.y} width={r.w} height={r.h} fill="#0B0A12" opacity={i === active ? 0.1 : i < active ? 0.35 : 0.85} />
                 </g>
                 <path d={r.d} fill="none" stroke={i === active ? '#EE8F2B' : 'rgba(243,238,230,.3)'} strokeWidth={i === active ? 0.55 : 0.3} />
                 <circle cx={r.light[0]} cy={r.light[1]} r="0.9" fill={i === active ? '#FFE6BE' : 'rgba(243,238,230,.35)'} />
-                <text x={r.x + r.w / 2} y={r.y + r.h - 1.6} textAnchor="middle" className="plan-label">{r.label}</text>
+                <text x={r.x + 1.6} y={r.y + 3.4} textAnchor="start" className="plan-label">{r.label}</text>
               </g>
             ))}
           </svg>
@@ -79,6 +85,7 @@ export default function PlanStage() {
             <span className="plan-rail" aria-hidden="true"><i style={{ transform: `scaleX(${Math.max(0.02, progress)})` }} /></span>
           </div>
           <p className="plan-note">الصور توضيحية، والمخطط تمثيلي</p>
+          </div>
         </div>
       </div>
     </div>

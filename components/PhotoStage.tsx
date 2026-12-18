@@ -44,7 +44,7 @@ export default function PhotoStage() {
             key={o.id}
             type="button"
             className="hotspot"
-            style={{ insetInlineStart: `${o.x * 100}%`, top: `${o.y * 100}%` }}
+            style={{ left: `${o.x * 100}%`, top: `${o.y * 100}%` }}
             aria-pressed={on[o.id]}
             onClick={() => toggle(o.id)}
           >
