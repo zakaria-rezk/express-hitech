@@ -623,3 +623,9 @@ html[data-theme="light"] .stage-status{background:rgba(255,255,255,.82);border-c
   .plan-list{flex-direction:row;gap:12px;border-inline-start:0;border-top:1px solid rgba(243,238,230,.12);padding:10px 0 0;font-size:.76rem;order:2;justify-content:space-between}
   .plan-svg{max-height:46vh}
 }
+
+/* C sizing: fill the frame, plan large */
+.plan-sticky{place-items:stretch;justify-items:center}
+.plan-wrap{width:100%;max-width:1180px;margin-inline:auto}
+.plan-svg{width:100%;height:min(64vh,640px);max-height:none}
+@media (max-width:760px){.plan-svg{height:46vh}}
