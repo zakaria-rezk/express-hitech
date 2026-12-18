@@ -363,7 +363,7 @@ const CAM_TGT = new THREE.CatmullRomCurve3([
 ], false, 'catmullrom', 0.5);
 
 function CameraPath({ progress }: { progress: React.RefObject<number> }) {
-  const { camera } = useThree();
+  const { camera, size } = useThree();
   const pos = useMemo(() => new THREE.Vector3(), []);
   const tgt = useMemo(() => new THREE.Vector3(), []);
   const look = useMemo(() => new THREE.Vector3(0, 1, 0), []);
@@ -378,7 +378,8 @@ function CameraPath({ progress }: { progress: React.RefObject<number> }) {
     const snap = first.current || jumped;
     first.current = false;
     const k = snap ? 1 : 1 - Math.exp(-7 * Math.min(dt, 0.1));
-    camera.position.lerp(pos, k);
+    const scale = size.width < 760 ? 1.75 : size.width < 1100 ? 1.25 : 1;
+    camera.position.lerp(pos.multiplyScalar(scale), k);
     look.lerp(tgt, k);
     camera.lookAt(look);
   });

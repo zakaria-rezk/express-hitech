@@ -459,3 +459,16 @@ html[data-theme="light"] .stage-pill .room-btn[aria-checked="true"],html[data-th
 /* status line always readable */
 .stage-status{background:rgba(10,10,20,.55);border:1px solid rgba(243,238,230,.14);backdrop-filter:blur(14px) saturate(120%);border-radius:12px;padding:.55rem .8rem;max-width:min(56ch,calc(100vw - 32px));margin-inline:clamp(16px,3vw,44px);inset-inline:auto;inset-inline-start:clamp(16px,3vw,44px)}
 html[data-theme="light"] .stage-status{background:rgba(255,255,255,.82);border-color:rgba(25,25,53,.12);color:#191935}
+
+@media (max-width:760px){
+  .stage-pill{padding:9px 10px;gap:7px;border-radius:14px;bottom:12px}
+  .stage-pill .ro{padding:.05rem .45rem}
+  .stage-pill .ro-v{font-size:.92rem}
+  .stage-pill .room-btn{font-size:.76rem;padding:.35rem .45rem}
+  .stage-pill .scene-btn{font-size:.74rem;padding:.32rem .45rem}
+  .stage-status{font-size:.8rem;padding:.45rem .6rem;bottom:clamp(170px,26vh,230px);line-height:1.5}
+  .stage-hud{font-size:.76rem;padding-top:calc(66px + .6rem)}
+  .pill-row{gap:6px}
+  .stage-pill .rooms{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .stage-pill .rooms::-webkit-scrollbar{display:none}
+}
