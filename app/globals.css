@@ -758,3 +758,15 @@ html[dir="ltr"] .switch-row[aria-checked="true"] .sw-knob{transform:translateX(1
   .photo-box .photo-img{height:auto;width:100%;object-fit:contain;display:block}
   .panel{position:relative;left:auto;bottom:auto;transform:none;width:calc(100vw - 14px);margin:10px auto 14px}
 }
+
+/* blinds closed: no drawn panel. The daylight through the glass drops, the room
+   cools and flattens, and the view outside loses contrast. */
+.blinds-veil{
+  position:absolute;inset:0;pointer-events:none;opacity:0;
+  transition:opacity 1s var(--ease);
+  background:linear-gradient(180deg,rgba(92,112,148,.34),rgba(74,92,124,.24));
+  mix-blend-mode:multiply;
+  -webkit-backdrop-filter:saturate(.5) contrast(.9) brightness(.94);
+  backdrop-filter:saturate(.5) contrast(.9) brightness(.94);
+}
+.blinds-veil[data-on="true"]{opacity:1}

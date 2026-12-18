@@ -13,6 +13,8 @@ type Room = {
   photo: string;
   ratio: number;
   defaults: Record<Device, boolean>;
+  // switches in the panel; a ring is drawn only where a spot marks a real object
+  devices: Device[];
   spots: Spot[];
 };
 
@@ -23,15 +25,16 @@ const ROOMS: Room[] = [
   {
     id: 'living', ar: 'المعيشة', en: 'Living room', photo: '/photos/stage-living.jpg', ratio: 1600 / 1068,
     defaults: { lights: false, ac: false, blinds: false, screen: false, security: true },
+    devices: ['lights', 'blinds', 'screen'],
     spots: [
       { d: 'lights', x: 0.067, y: 0.47 },
-      { d: 'blinds', x: 0.585, y: 0.205, w: 0.375, h: 0.525, clip: 'polygon(0% 6%, 100% 0%, 100% 92%, 0% 100%)' },
       { d: 'screen', x: 0.245, y: 0.405, w: 0.09, h: 0.165 },
     ],
   },
   {
     id: 'bedroom', ar: 'غرفة النوم', en: 'Bedroom', photo: '/photos/r19751426.jpg', ratio: 1313 / 875,
     defaults: { lights: false, ac: false, blinds: false, screen: false, security: true },
+    devices: ['lights', 'blinds', 'screen', 'security'],
     spots: [
       { d: 'lights', x: 0.485, y: 0.515 },
       { d: 'screen', x: 0.045, y: 0.22, w: 0.10, h: 0.17 },
@@ -41,14 +44,14 @@ const ROOMS: Room[] = [
   {
     id: 'kitchen', ar: 'المطبخ', en: 'Kitchen', photo: '/photos/r19227245.jpg', ratio: 1313 / 875,
     defaults: { lights: true, ac: false, blinds: false, screen: false, security: true },
+    devices: ['lights', 'blinds'],
     spots: [
-      { d: 'blinds', x: 0.0, y: 0.0, w: 0.155, h: 0.62 },
-      { d: 'lights', x: 0.60, y: 0.10 },
     ],
   },
   {
     id: 'terrace', ar: 'التراس', en: 'Terrace', photo: '/photos/r18331431.jpg', ratio: 1336 / 860,
     defaults: { lights: true, ac: false, blinds: false, screen: false, security: true },
+    devices: ['lights', 'blinds'],
     spots: [
       { d: 'lights', x: 0.43, y: 0.42 },
     ],
@@ -112,20 +115,8 @@ export default function PhotoStage({ locale = 'ar' }: { locale?: Locale }) {
           </>
         )}
 
-        {/* blinds: a rect that is exactly the window's rectangle in this photo */}
-        {spot('blinds') && (
-          <div
-            className="blinds-rect"
-            style={{
-              left: pct(spot('blinds')!.x), top: pct(spot('blinds')!.y),
-              width: pct(spot('blinds')!.w ?? 0.2), height: pct(spot('blinds')!.h ?? 0.3),
-              clipPath: spot('blinds')!.clip,
-            }}
-          >
-            <div className="blinds-slats" data-on={on.blinds} />
-            <div className="blinds-dim" data-on={on.blinds} />
-          </div>
-        )}
+        {/* blinds closed: the daylight through the glass drops, the room cools and flattens */}
+        <div className="blinds-veil" data-on={on.blinds} aria-hidden="true" />
 
         {/* screen: the panel plus the light it throws on wall and floor */}
         {spot('screen') && (
@@ -206,7 +197,7 @@ export default function PhotoStage({ locale = 'ar' }: { locale?: Locale }) {
         </div>
 
         <div className="switches" role="group" aria-label={t.devices}>
-          {DEVICES.filter((d) => spot(d.id)).map((d) => (
+          {DEVICES.filter((d) => room.devices.includes(d.id)).map((d) => (
             <button
               key={d.id}
               type="button"
