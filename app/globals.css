@@ -847,3 +847,8 @@ html[dir="ltr"] .switch-row[aria-checked="true"] .sw-knob{transform:translateX(1
 
 
 .sys-num{color:var(--bone-2)}
+
+@media (max-width:640px){
+  .cat-cards > .cat-card:last-child:nth-child(odd){grid-column:1 / -1}
+  .cat-cards > .cat-card:last-child:nth-child(odd) .cat-art{aspect-ratio:16/6}
+}

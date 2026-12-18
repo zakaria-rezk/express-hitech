@@ -51,3 +51,5 @@ Arabic, Fraunces and Inter. All under the SIL Open Font License 1.1.
 photograph of their shopfront, supplied by the client. Not licensed for reuse elsewhere.
 
 | `public/photos/stage-living-900.jpg` | 900px derivative of `stage-living.jpg`, served to phones | derived in-repo (same Pexels source) |
+| `public/devices/p33693581.jpg` | Retail card: audio and systems | https://www.pexels.com/photo/radiotehnika-s-20n-stereo-speakers-on-wooden-surface-33693581/ |
+| `public/devices/p28771661.jpg` | Retail card: audio and systems | https://www.pexels.com/photo/vintage-stereo-system-with-speakers-28771661/ |

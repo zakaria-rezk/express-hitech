@@ -19,6 +19,7 @@ export const fraunces = Fraunces({
   weight: ['400', '500', '600'],
   variable: '--font-fraunces',
   display: 'swap',
+  preload: false,
 });
 
 export const inter = Inter({
@@ -26,4 +27,5 @@ export const inter = Inter({
   weight: ['400', '500', '600'],
   variable: '--font-inter',
   display: 'swap',
+  preload: false,
 });

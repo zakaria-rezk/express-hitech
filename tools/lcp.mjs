@@ -8,6 +8,6 @@ await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:150,dow
 await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
 await p.evaluateOnNewDocument(()=>{window.__lcp=[];new PerformanceObserver(l=>{for(const e of l.getEntries()){window.__lcp.push({t:Math.round(e.startTime),size:e.size,el:e.element?(e.element.tagName+' '+(e.element.className||'')+' '+(e.element.currentSrc||e.element.src||'').split('/').pop()):null});}}).observe({type:'largest-contentful-paint',buffered:true});});
 await p.goto('http://localhost:3111/',{waitUntil:'networkidle2',timeout:90000});
-await new Promise(r=>setTimeout(r,3000));
+await new Promise(r=>setTimeout(r,12000));
 console.log(JSON.stringify(await p.evaluate(()=>window.__lcp),null,1));
 await b.close();

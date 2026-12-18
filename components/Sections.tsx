@@ -60,7 +60,7 @@ const CAT_PHOTO: Record<number, string> = {
   0: '/devices/p16003905.jpg',
   1: '/devices/p5240145.jpg',
   2: '/devices/p2881224.jpg',
-  3: '/devices/p786123.jpg',
+  3: '/devices/p28771661.jpg',
   4: '/devices/p33531806.jpg',
 };
 
