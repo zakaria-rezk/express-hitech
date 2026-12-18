@@ -1,6 +1,6 @@
 import { copy, type Locale } from '@/lib/copy';
 import { Header, Footer } from './Chrome';
-import Demo from './Demo';
+import PhotoStage from './PhotoStage';
 import Motion from './Motion';
 import { Systems, Process, Devices, Contact } from './Sections';
 
@@ -47,7 +47,7 @@ export default function Page({ locale }: { locale: Locale }) {
             <h2 className="sec-title" id="demo-title">{t.demo.title}</h2>
           </div>
           <div className="m-demo">
-            <Demo locale={locale} />
+            <PhotoStage locale={locale} />
           </div>
         </section>
 
