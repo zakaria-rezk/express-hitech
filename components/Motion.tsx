@@ -28,13 +28,25 @@ export default function Motion() {
           gsap.set('.m-hero > *, .m-demo', { opacity: 1, y: 0 });
         }
 
-        gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
-          if (reduced) { gsap.set(el, { opacity: 1, y: 0 }); return; }
-          gsap.to(el, {
-            opacity: 1, y: 0, duration: 0.9,
-            scrollTrigger: { trigger: el, start: 'top 88%', once: true },
-          });
-        });
+        const reveal = (el: Element) => {
+          gsap.to(el, { opacity: 1, y: 0, duration: 0.9, ease: 'power2.out' });
+        };
+        const items = gsap.utils.toArray<HTMLElement>('[data-reveal]');
+        if (reduced) {
+          gsap.set(items, { opacity: 1, y: 0 });
+        } else if ('IntersectionObserver' in window) {
+          const io = new IntersectionObserver((entries) => {
+            entries.forEach((en) => {
+              if (en.isIntersecting) { reveal(en.target); io.unobserve(en.target); }
+            });
+          }, { rootMargin: '0px 0px -10% 0px' });
+          items.forEach((el) => io.observe(el));
+          window.setTimeout(() => items.forEach((el) => {
+            if (Number(getComputedStyle(el).opacity) < 0.9) reveal(el);
+          }), 2600);
+        } else {
+          gsap.set(items, { opacity: 1, y: 0 });
+        }
 
         const bar = document.querySelector<HTMLElement>('.sys-bar span');
         if (bar && !reduced) {
