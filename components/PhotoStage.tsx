@@ -25,9 +25,8 @@ const ROOMS: Room[] = [
     defaults: { lights: false, ac: false, blinds: false, screen: false, security: true },
     spots: [
       { d: 'lights', x: 0.067, y: 0.47 },
-      { d: 'blinds', x: 0.545, y: 0.20, w: 0.39, h: 0.53, clip: 'polygon(0% 8%, 100% 2%, 100% 90%, 0% 100%)' },
+      { d: 'blinds', x: 0.585, y: 0.205, w: 0.375, h: 0.525, clip: 'polygon(0% 6%, 100% 0%, 100% 92%, 0% 100%)' },
       { d: 'screen', x: 0.245, y: 0.405, w: 0.09, h: 0.165 },
-      { d: 'security', x: 0.055, y: 0.695 },
     ],
   },
   {
@@ -36,7 +35,7 @@ const ROOMS: Room[] = [
     spots: [
       { d: 'lights', x: 0.485, y: 0.515 },
       { d: 'screen', x: 0.045, y: 0.22, w: 0.10, h: 0.17 },
-      { d: 'security', x: 0.695, y: 0.345 },
+      { d: 'security', x: 0.674, y: 0.45 },
     ],
   },
   {
@@ -44,7 +43,7 @@ const ROOMS: Room[] = [
     defaults: { lights: true, ac: false, blinds: false, screen: false, security: true },
     spots: [
       { d: 'blinds', x: 0.0, y: 0.0, w: 0.155, h: 0.62 },
-      { d: 'lights', x: 0.40, y: 0.045 },
+      { d: 'lights', x: 0.40, y: 0.10 },
     ],
   },
   {

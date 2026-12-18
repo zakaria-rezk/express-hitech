@@ -663,8 +663,9 @@ html[data-theme="light"] .stage-status{background:rgba(255,255,255,.82);border-c
 .blinds-dim[data-on="true"]{opacity:1}
 .screen-panel{
   position:absolute;border-radius:2px;opacity:0;transition:opacity .6s ease;pointer-events:none;
-  background:linear-gradient(180deg,rgba(176,206,255,.8),rgba(118,156,232,.5));
-  box-shadow:0 0 40px 14px rgba(124,168,255,.28);mix-blend-mode:screen
+  background:linear-gradient(165deg,rgba(20,30,50,.9),rgba(40,62,96,.82));
+  border:1px solid rgba(150,190,255,.22);
+  box-shadow:0 0 30px 10px rgba(124,168,255,.20),inset 0 0 34px rgba(140,180,255,.16)
 }
 .screen-panel[data-on="true"]{opacity:1}
 .photo-box .hotspot{position:absolute;transform:translate(-50%,-50%);width:clamp(20px,2vw,32px);height:clamp(20px,2vw,32px)}
@@ -714,7 +715,7 @@ html[dir="ltr"] .switch-row[aria-checked="true"] .sw-knob{transform:translateX(1
 /* mobile: let the photograph fill the height, crop the sides, keep anchoring */
 @media (max-width:900px){
   .photo-stage{overflow:hidden}
-  .photo-box{width:auto!important;height:min(52vh,520px);max-height:none;flex:0 0 auto}
+  .photo-box{width:100%!important;height:auto;max-height:none;flex:0 0 auto}
   .panel{width:calc(100vw - 16px)}
 }
 
@@ -748,4 +749,12 @@ html[dir="ltr"] .switch-row[aria-checked="true"] .sw-knob{transform:translateX(1
 @media (max-width:900px){
   .photo-box{width:max(100vw, calc(100vh * 1.4981))}
   .panel{bottom:8px;width:calc(100vw - 14px)}
+}
+
+/* phones: the photo keeps its own width, controls sit under it, nothing is cropped away */
+@media (max-width:900px){
+  .photo-stage{height:auto;display:flex;flex-direction:column}
+  .photo-box{position:relative;left:auto;top:auto;transform:none;width:100%!important;height:auto}
+  .photo-box .photo-img{height:auto;object-fit:contain}
+  .panel{position:relative;left:auto;bottom:auto;transform:none;width:calc(100vw - 14px);margin:10px auto 14px}
 }
