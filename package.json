@@ -15,7 +15,9 @@
     "react-dom": "^19.1.0",
     "three": "^0.180.0",
     "typescript": "^5.6.3",
-    "@react-three/drei": "^10.7.9"
+    "@react-three/drei": "^10.7.9",
+    "@react-three/postprocessing": "^3.2.2",
+    "postprocessing": "^6.39.6"
   },
   "scripts": {
     "dev": "next dev",

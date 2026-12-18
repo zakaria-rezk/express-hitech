@@ -41,8 +41,8 @@ export default function Page({ locale }: { locale: Locale }) {
           </div>
         </section>
 
-        <section className="demo-sec wrap" id="home" aria-labelledby="demo-title">
-          <div className="demo-head">
+        <section className="demo-sec" id="home" aria-labelledby="demo-title">
+          <div className="wrap demo-head">
             <p className="sec-label">{t.demo.label}</p>
             <h2 className="sec-title" id="demo-title">{t.demo.title}</h2>
           </div>

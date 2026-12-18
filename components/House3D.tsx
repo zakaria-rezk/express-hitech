@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { RoundedBox, ContactShadows, useTexture } from '@react-three/drei';
+import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { scenes, type SceneId, type RoomId } from '@/lib/scenes';
@@ -27,6 +28,65 @@ const SCENE_ZONES: Record<SceneId, Record<RoomId, number>> = {
   cinema: { living: 0.1, kitchen: 0.05, bedroom: 0.05, terrace: 0.12 },
 };
 
+function canvasTex(w: number, h: number, draw: (ctx: CanvasRenderingContext2D) => void, repeat: [number, number] = [1, 1]) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d') as CanvasRenderingContext2D;
+  draw(ctx);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(repeat[0], repeat[1]);
+  t.anisotropy = 4;
+  return t;
+}
+
+function makePlanks() {
+  return canvasTex(1024, 1024, (ctx) => {
+    const rows = 8;
+    for (let i = 0; i < rows; i++) {
+      const y = (1024 / rows) * i;
+      const shade = 150 + Math.round(Math.sin(i * 2.7) * 12);
+      ctx.fillStyle = `rgb(${shade},${Math.round(shade * 0.72)},${Math.round(shade * 0.5)})`;
+      ctx.fillRect(0, y, 1024, 1024 / rows);
+      for (let k = 0; k < 90; k++) {
+        ctx.strokeStyle = `rgba(80,52,30,${0.03 + Math.random() * 0.05})`;
+        ctx.lineWidth = 1;
+        const gy = y + Math.random() * (1024 / rows);
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.bezierCurveTo(300, gy + (Math.random() - 0.5) * 6, 700, gy + (Math.random() - 0.5) * 6, 1024, gy);
+        ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(30,18,10,0.55)';
+      ctx.fillRect(0, y, 1024, 2);
+      const seam = (i % 3) * 340 + 120;
+      ctx.fillRect(seam, y, 2, 1024 / rows);
+    }
+  }, [2.2, 2.2]);
+}
+
+function makeTiles() {
+  return canvasTex(512, 512, (ctx) => {
+    ctx.fillStyle = '#C9C4BA'; ctx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i <= 4; i++) {
+      ctx.fillStyle = 'rgba(120,114,104,0.55)';
+      ctx.fillRect(i * 128, 0, 3, 512);
+      ctx.fillRect(0, i * 128, 512, 3);
+    }
+  }, [2.5, 2.5]);
+}
+
+function makeGround() {
+  return canvasTex(512, 512, (ctx) => {
+    const g = ctx.createRadialGradient(256, 220, 40, 256, 256, 330);
+    g.addColorStop(0, '#141422');
+    g.addColorStop(0.6, '#0B0B15');
+    g.addColorStop(1, '#050509');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 512);
+  });
+}
+
 function useRoomTextures() {
   const t = useTexture([
     '/tex/wood_diff.jpg', '/tex/wood_nor_gl.jpg', '/tex/wood_rough.jpg',
@@ -35,7 +95,7 @@ function useRoomTextures() {
     '/tex/woodtable_diff.jpg', '/tex/woodtable_nor_gl.jpg', '/tex/woodtable_rough.jpg',
   ]) as THREE.Texture[];
   return useMemo(() => {
-    const [wd, wn, wr, pd, pn, pr, ld, ln, lr, td, tn, tr] = t;
+    const [wd, wn, wr, , , , ld, ln, lr, td, tn, tr] = t;
     const prep = (tex: THREE.Texture, rx: number, ry: number, srgb = false) => {
       const c = tex.clone();
       c.wrapS = c.wrapT = THREE.RepeatWrapping;
@@ -47,7 +107,7 @@ function useRoomTextures() {
     };
     return {
       floor: { map: prep(wd, 2.6, 2.2, true), normalMap: prep(wn, 2.6, 2.2), roughnessMap: prep(wr, 2.6, 2.2) },
-      wall: { map: prep(pd, 1.6, 1.0, true), normalMap: prep(pn, 1.6, 1.0), roughnessMap: prep(pr, 1.6, 1.0) },
+      wall: {},
       fabric: { map: prep(ld, 2.4, 2.4, true), normalMap: prep(ln, 2.4, 2.4), roughnessMap: prep(lr, 2.4, 2.4) },
       wood: { map: prep(td, 1.2, 1.2, true), normalMap: prep(tn, 1.2, 1.2), roughnessMap: prep(tr, 1.2, 1.2) },
     };
@@ -101,7 +161,7 @@ function glowTexture() {
   return t;
 }
 
-function Zone({ zone, level, mats, theme, focus, onZone }: { zone: (typeof ZONES)[number]; level: number; mats: Mats; theme: Theme; focus: RoomId; onZone?: (r: RoomId) => void }) {
+function Zone({ zone, level, mats, theme, focus, onZone, planks, tiles }: { zone: (typeof ZONES)[number]; level: number; mats: Mats; theme: Theme; focus: RoomId; onZone?: (r: RoomId) => void; planks: THREE.Texture; tiles: THREE.Texture }) {
   const glow = useMemo(glowTexture, []);
   const pool = useRef<THREE.MeshBasicMaterial>(null);
   const light = useRef<THREE.PointLight>(null);
@@ -117,8 +177,8 @@ function Zone({ zone, level, mats, theme, focus, onZone }: { zone: (typeof ZONES
     if (lampMat.current) lampMat.current.emissiveIntensity = damp(lampMat.current.emissiveIntensity, 0.05 + level * 4.2, 4, d);
     if (shafts.current) shafts.current.opacity = damp(shafts.current.opacity, level * 0.12, 4, d);
   });
-  const wallCol = theme === 'light' ? '#F6F2EA' : '#E3D9C8';
-  const cutCol = theme === 'light' ? '#D7D2C8' : '#B9AC97';
+  const wallCol = theme === 'light' ? '#F8F5EF' : '#EFE6D6';
+  const cutCol = theme === 'light' ? '#DED9CF' : '#C9BCA6';
 
   return (
     <group
@@ -130,9 +190,9 @@ function Zone({ zone, level, mats, theme, focus, onZone }: { zone: (typeof ZONES
       {/* floor */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005, 0]} receiveShadow>
         <planeGeometry args={[zone.w - 0.1, zone.d - 0.1]} />
-        {open
-          ? <meshStandardMaterial {...mats.wood} color="#7A5C3E" roughness={0.8} />
-          : <meshStandardMaterial {...mats.floor} color={zone.id === 'kitchen' ? '#A9A093' : '#8A7156'} roughness={0.62} />}
+        {zone.id === 'kitchen'
+          ? <meshStandardMaterial map={tiles} color="#DCD8CE" roughness={0.55} metalness={0.04} />
+          : <meshStandardMaterial map={planks} color={open ? '#B98F62' : '#D8B287'} roughness={0.6} metalness={0.02} />}
       </mesh>
       {/* focus ring */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]}>
@@ -142,9 +202,9 @@ function Zone({ zone, level, mats, theme, focus, onZone }: { zone: (typeof ZONES
 
       {/* perimeter walls (low cutaway) */}
       <group position={[0, 0, 0]}>
-        <mesh position={[-zone.w / 2, 0.42, 0]} castShadow receiveShadow><boxGeometry args={[0.06, 0.84, zone.d]} /><meshStandardMaterial {...mats.wall} color={wallCol} roughness={0.95} /></mesh>
-        <mesh position={[zone.w / 2, 0.42, 0]} castShadow receiveShadow><boxGeometry args={[0.06, 0.84, zone.d]} /><meshStandardMaterial {...mats.wall} color={wallCol} roughness={0.95} /></mesh>
-        <mesh position={[0, 0.42, -zone.d / 2]} castShadow receiveShadow><boxGeometry args={[zone.w, 0.84, 0.06]} /><meshStandardMaterial {...mats.wall} color={wallCol} roughness={0.95} /></mesh>
+        <mesh position={[-zone.w / 2, 0.42, 0]} castShadow receiveShadow><boxGeometry args={[0.06, 0.84, zone.d]} /><meshStandardMaterial color={wallCol} roughness={0.9} metalness={0} /></mesh>
+        <mesh position={[zone.w / 2, 0.42, 0]} castShadow receiveShadow><boxGeometry args={[0.06, 0.84, zone.d]} /><meshStandardMaterial color={wallCol} roughness={0.9} metalness={0} /></mesh>
+        <mesh position={[0, 0.42, -zone.d / 2]} castShadow receiveShadow><boxGeometry args={[zone.w, 0.84, 0.06]} /><meshStandardMaterial color={wallCol} roughness={0.9} metalness={0} /></mesh>
         {open ? (
           <group>
             {[-1.4, 0, 1.4].map((x, i) => (
@@ -156,13 +216,13 @@ function Zone({ zone, level, mats, theme, focus, onZone }: { zone: (typeof ZONES
             ))}
           </group>
         ) : (
-          <mesh position={[0, 0.42, zone.d / 2]} castShadow receiveShadow><boxGeometry args={[zone.w, 0.84, 0.06]} /><meshStandardMaterial {...mats.wall} color={wallCol} roughness={0.95} /></mesh>
+          <mesh position={[0, 0.42, zone.d / 2]} castShadow receiveShadow><boxGeometry args={[zone.w, 0.84, 0.06]} /><meshStandardMaterial color={wallCol} roughness={0.9} metalness={0} /></mesh>
         )}
         {/* cut edge caps */}
         {[[-zone.w / 2, 0], [zone.w / 2, 0]].map(([x], i) => (
           <mesh key={`c${i}`} position={[x, 0.845, 0]}><boxGeometry args={[0.08, 0.014, zone.d]} /><meshStandardMaterial color={cutCol} roughness={0.7} /></mesh>
         ))}
-        <mesh position={[0, 0.845, -zone.d / 2]}><boxGeometry args={[zone.w, 0.014, 0.08]} /><meshStandardMaterial color={cutCol} roughness={0.7} /></mesh>
+        <mesh position={[0, 0.845, -zone.d / 2]}><boxGeometry args={[zone.w, 0.02, 0.09]} /><meshStandardMaterial color={cutCol} roughness={0.6} /></mesh>
       </group>
 
       {/* ceiling light fitting + pool */}
@@ -321,6 +381,9 @@ const shadowTexture = () => {
 function House({ scene, v, lowPower, theme, focus, onZone, lit }: { scene: SceneId; v: React.RefObject<AnimValues>; lowPower: boolean; theme: Theme; focus: RoomId; onZone?: (r: RoomId) => void; lit: Record<RoomId, number> }) {
   const mats = useRoomTextures();
   const shadowTex = useMemo(shadowTexture, []);
+  const planks = useMemo(makePlanks, []);
+  const tiles = useMemo(makeTiles, []);
+  const ground = useMemo(makeGround, []);
   const s = scenes[scene];
   const ambient = useRef<THREE.AmbientLight>(null);
   const sun = useRef<THREE.DirectionalLight>(null);
@@ -364,8 +427,8 @@ function House({ scene, v, lowPower, theme, focus, onZone, lit }: { scene: Scene
       />
       <spotLight position={[-7, 7, -6]} angle={0.7} penumbra={1} intensity={theme === 'light' ? 10 : 20} color={theme === 'light' ? '#FFF6E8' : '#A9BEE0'} distance={30} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.4, 0]}>
-        <planeGeometry args={[16, 14]} />
-        <meshBasicMaterial color={theme === 'light' ? '#E6E1D6' : '#0E0D1A'} />
+        <planeGeometry args={[60, 60]} />
+        <meshBasicMaterial map={ground} color={theme === 'light' ? '#FFFFFF' : '#FFFFFF'} toneMapped={false} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.39, 0]} scale={[13, 11, 1]}>
         <planeGeometry args={[1, 1]} />
@@ -380,7 +443,7 @@ function House({ scene, v, lowPower, theme, focus, onZone, lit }: { scene: Scene
         <meshBasicMaterial color={theme === 'light' ? '#C9BFA9' : '#23223A'} />
       </mesh>
       {ZONES.map((z) => (
-        <Zone key={z.id} zone={z} level={lit[z.id] ?? 0} mats={mats} theme={theme} focus={focus} onZone={onZone} />
+        <Zone key={z.id} zone={z} level={lit[z.id] ?? 0} mats={mats} theme={theme} focus={focus} onZone={onZone} planks={planks} tiles={tiles} />
       ))}
       {!lowPower && <ContactShadows key={`${theme}`} position={[0, 0.002, 0]} scale={11} blur={2.8} opacity={0.5} far={1.6} resolution={512} color="#08060C" frames={1} />}
     </>
@@ -401,6 +464,12 @@ export default function House3D({ scene, v, lowPower, theme, focus, onZone, lit,
         <House scene={scene} v={v} lowPower={lowPower} theme={theme} focus={focus} onZone={onZone} lit={lit} />
       </Suspense>
       {journey && progress ? <CameraPath progress={progress} /> : <Controls lowPower={lowPower} />}
+      {!lowPower && (
+        <EffectComposer>
+          <Bloom intensity={0.6} luminanceThreshold={0.62} luminanceSmoothing={0.3} mipmapBlur />
+          <Vignette offset={0.22} darkness={0.62} />
+        </EffectComposer>
+      )}
     </Canvas>
   );
 }

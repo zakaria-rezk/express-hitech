@@ -217,92 +217,76 @@ export default function Demo({ locale }: Props) {
 
   return (
     <div className="journey" ref={journeyEl}>
-      <div className="journey-sticky">
-    <div className="demo-grid" data-scene={scene} data-room={room}>
-      <div className="demo-stage">
-        <div className="stage-bar">
-          <span className="stage-dot" aria-hidden="true" />
-          <span className="stage-name">{t.rooms[room]}</span>
-          <span className="stage-sep">·</span>
-          <span>{t.scenes[scene]}</span>
-          <span className="stage-chips">
-            {scene === 'away' && <span className="chip armed"><i className="led" />{t.armed}</span>}
-            {scene !== 'away' && scene !== 'morning' && (
-              <span className="chip" aria-hidden="true"><span className="eq"><i /><i /><i /></span></span>
-            )}
-          </span>
-        </div>
-
-        <div className="canvas-hold" ref={holdRef}>
+      <div className="stage" data-scene={scene} data-room={room}>
+        <div className="stage-canvas">
           {inView && gl === 'ok' ? (
             <Room3D scene={scene} v={anim} lowPower={lowPower} theme={theme} focus={room} onZone={onZone} lit={lit} progress={progressRef} journey={!journeyDone} />
           ) : (
             <img className="poster" src={`/room-${scene}.jpg`} alt={t.fallback.replace('{scene}', t.scenes[scene])} width={1280} height={800} />
           )}
-          <span className="hint">{t.drag}</span>
-          {zoneLabel && <span className="zone-label" aria-hidden="true">{zoneLabel}</span>}
         </div>
 
-        <div className="readouts">
-          {(['light', 'shade', 'audio'] as const).map((k) => (
-            <div className="ro" key={k}>
-              <span className="ro-k">{t.readouts[k]}</span>
-              <span className="ro-v" ref={(el) => { cells.current[k] = el; }}>{pct(scenes[initialScene][k])}</span>
-            </div>
-          ))}
+        <div className="stage-hud">
+          <span className="stage-dot" aria-hidden="true" />
+          <span className="stage-name">{t.rooms[room]}</span>
+          <span className="stage-sep">·</span>
+          <span>{t.scenes[scene]}</span>
+          {scene === 'away' && <span className="chip armed"><i className="led" />{t.armed}</span>}
+          {scene !== 'away' && scene !== 'morning' && (
+            <span className="chip" aria-hidden="true"><span className="eq"><i /><i /><i /></span></span>
+          )}
+          {zoneLabel && <span className="zone-label">{zoneLabel}</span>}
         </div>
-        <p className="status" aria-live="polite">
+
+        <p className="stage-status" aria-live="polite">
           <span className="status-dot" aria-hidden="true" />
           <span>{manual ?? status}</span>
         </p>
-      </div>
 
-      <div className="rail">
-        <div>
-          <p className="rail-label" id="rooms-label">{t.roomLabel}</p>
-          <div className="rooms" role="radiogroup" aria-labelledby="rooms-label">
-            {roomIds.map((id) => (
-              <button
-                key={id}
-                id={`room-${id}`}
-                role="radio"
-                aria-checked={room === id}
-                tabIndex={room === id ? 0 : -1}
-                className="room-btn"
-                onClick={() => setRoom(id)}
-                onKeyDown={(e) => keyHandler('room')(e, id)}
-              >
-                <RoomIcon id={id} />
-                {t.rooms[id]}
-              </button>
+        <div className="stage-pill">
+          <div className="readouts">
+            {(['light', 'shade', 'audio'] as const).map((k) => (
+              <div className="ro" key={k}>
+                <span className="ro-k">{t.readouts[k]}</span>
+                <span className="ro-v" ref={(el) => { cells.current[k] = el; }}>{pct(scenes[initialScene][k])}</span>
+              </div>
             ))}
           </div>
-        </div>
-        <div>
-          <p className="rail-label" id="scenes-label">{t.sceneLabel}</p>
-          <div className="scenes" role="radiogroup" aria-labelledby="scenes-label">
-            {sceneIds.map((id) => (
-              <button
-                key={id}
-                id={`scene-${id}`}
-                role="radio"
-                aria-checked={scene === id}
-                tabIndex={scene === id ? 0 : -1}
-                className="scene-btn"
-                onClick={() => setScene(id)}
-                onKeyDown={(e) => keyHandler('scene')(e, id)}
-              >
-                {t.scenes[id]}
-              </button>
-            ))}
+          <div className="pill-row">
+            <div className="rooms" role="radiogroup" aria-label={t.roomLabel}>
+              {roomIds.map((id) => (
+                <button
+                  key={id}
+                  id={`room-${id}`}
+                  role="radio"
+                  aria-checked={room === id}
+                  tabIndex={room === id ? 0 : -1}
+                  className="room-btn"
+                  onClick={() => onZone(id)}
+                  onKeyDown={(e) => keyHandler('room')(e, id)}
+                >
+                  <RoomIcon id={id} />
+                  {t.rooms[id]}
+                </button>
+              ))}
+            </div>
+            <div className="scenes" role="radiogroup" aria-label={t.sceneLabel}>
+              {sceneIds.map((id) => (
+                <button
+                  key={id}
+                  id={`scene-${id}`}
+                  role="radio"
+                  aria-checked={scene === id}
+                  tabIndex={scene === id ? 0 : -1}
+                  className="scene-btn"
+                  onClick={() => setScene(id)}
+                  onKeyDown={(e) => keyHandler('scene')(e, id)}
+                >
+                  {t.scenes[id]}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-        <p className="rail-foot">{t.tapHint}</p>
-      </div>
-    </div>
-        <div className="beat" aria-live="polite">
-          <span className="beat-dot" aria-hidden="true" />
-          <span>{journeyDone ? t.journey.end : t.journey.beats[beat]}</span>
         </div>
       </div>
     </div>
