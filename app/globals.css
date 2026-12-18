@@ -742,8 +742,8 @@ html[dir="ltr"] .switch-row[aria-checked="true"] .sw-knob{transform:translateX(1
 .hotspot[aria-pressed="true"] .hs-ring{border-color:rgba(238,143,43,.95);box-shadow:0 0 0 3px rgba(238,143,43,.18),0 1px 8px rgba(0,0,0,.4);background:rgba(238,143,43,.14)}
 .hotspot:hover .hs-ring,.hotspot:focus-visible .hs-ring{transform:scale(1.15)}
 /* ambient level so the lights switch always reads */
-.ambient-off{background:rgba(16,18,32,.20);mix-blend-mode:multiply}
-.ambient-on{background:rgba(255,196,130,.10);mix-blend-mode:soft-light}
+.ambient-off{background:radial-gradient(120% 90% at 50% 40%,rgba(10,14,30,.26),rgba(8,10,22,.44));mix-blend-mode:multiply}
+.ambient-on{background:radial-gradient(90% 70% at 50% 30%,rgba(255,206,148,.20),rgba(255,186,120,.08) 70%,transparent);mix-blend-mode:soft-light}
 /* blinds: slats clipped to the window, no light leaks outside it */
 .blinds-rect{position:absolute;overflow:hidden}
 @media (max-width:900px){
