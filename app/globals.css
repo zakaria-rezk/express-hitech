@@ -401,3 +401,6 @@ html[lang="ar"] .brands-label{letter-spacing:0;text-transform:none;font-size:.86
 .beat{display:flex;align-items:center;gap:.6rem;font-size:.9rem;color:var(--bone-2);padding-block-start:.2rem}
 .beat-dot{width:6px;height:6px;border-radius:50%;background:var(--orange);flex:0 0 auto;box-shadow:0 0 0 4px rgba(238,143,43,.14)}
 @media (max-width:980px){ .journey{height:190vh} }
+
+.zone-label{position:absolute;inset-inline-end:14px;top:12px;font-size:.78rem;color:var(--bone);background:rgba(10,10,24,.6);border:1px solid rgba(243,238,230,.16);padding:.3rem .6rem;border-radius:2px;backdrop-filter:blur(6px);letter-spacing:.02em}
+html[data-theme="light"] .zone-label{color:#191935;background:rgba(255,255,255,.75);border-color:rgba(25,25,53,.14)}

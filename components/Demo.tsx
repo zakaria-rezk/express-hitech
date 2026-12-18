@@ -46,6 +46,7 @@ export default function Demo({ locale }: Props) {
   const progressRef = useRef(0);
   const [beat, setBeat] = useState(0);
   const [journeyDone, setJourneyDone] = useState(false);
+  const [zoneLabel, setZoneLabel] = useState<string | null>(null);
   const num = useRef({ light: scenes[initialScene].light, shade: scenes[initialScene].shade, audio: scenes[initialScene].audio });
   const cells = useRef<Record<'light' | 'shade' | 'audio', HTMLSpanElement | null>>({ light: null, shade: null, audio: null });
   const first = useRef(true);
@@ -94,6 +95,14 @@ export default function Demo({ locale }: Props) {
         progressRef.current = p;
         setBeat(Math.min(6, Math.floor(p * 7)));
         setJourneyDone(p > 0.985);
+        const lab = p < 0.12 ? t.journey.labels.house
+          : p < 0.26 ? t.journey.labels.gate
+          : p < 0.4 ? t.journey.labels.entrance
+          : p < 0.58 ? t.rooms.living
+          : p < 0.76 ? t.rooms.bedroom
+          : p < 0.92 ? t.rooms.terrace
+          : t.journey.labels.house;
+        setZoneLabel(lab);
         setLit({
           living: p > 0.4 ? Math.min(0.9, (p - 0.4) * 4) : 0,
           kitchen: p > 0.3 ? Math.min(0.6, (p - 0.3) * 3) : 0,
@@ -231,6 +240,7 @@ export default function Demo({ locale }: Props) {
             <img className="poster" src={`/room-${scene}.jpg`} alt={t.fallback.replace('{scene}', t.scenes[scene])} width={1280} height={800} />
           )}
           <span className="hint">{t.drag}</span>
+          {zoneLabel && <span className="zone-label" aria-hidden="true">{zoneLabel}</span>}
         </div>
 
         <div className="readouts">

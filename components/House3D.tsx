@@ -106,17 +106,19 @@ function Zone({ zone, level, mats, theme, focus, onZone }: { zone: (typeof ZONES
   const pool = useRef<THREE.MeshBasicMaterial>(null);
   const light = useRef<THREE.PointLight>(null);
   const lampMat = useRef<THREE.MeshStandardMaterial>(null);
+  const shafts = useRef<THREE.MeshBasicMaterial | null>(null);
   const [hover, setHover] = useState(false);
   const isFocus = focus === zone.id;
   const open = zone.id === 'terrace';
   useFrame((_, dt) => {
     const d = Math.min(dt, 0.05);
     if (pool.current) pool.current.opacity = damp(pool.current.opacity, level * 1.15, 4, d);
-    if (light.current) light.current.intensity = damp(light.current.intensity, level * 12, 4, d);
-    if (lampMat.current) lampMat.current.emissiveIntensity = damp(lampMat.current.emissiveIntensity, 0.05 + level * 3.4, 4, d);
+    if (light.current) light.current.intensity = damp(light.current.intensity, level * 16, 4, d);
+    if (lampMat.current) lampMat.current.emissiveIntensity = damp(lampMat.current.emissiveIntensity, 0.05 + level * 4.2, 4, d);
+    if (shafts.current) shafts.current.opacity = damp(shafts.current.opacity, level * 0.12, 4, d);
   });
-  const wallCol = theme === 'light' ? '#EFE7DA' : '#3A3852';
-  const cutCol = theme === 'light' ? '#CFC4B2' : '#262440';
+  const wallCol = theme === 'light' ? '#F6F2EA' : '#E3D9C8';
+  const cutCol = theme === 'light' ? '#D7D2C8' : '#B9AC97';
 
   return (
     <group
@@ -140,31 +142,31 @@ function Zone({ zone, level, mats, theme, focus, onZone }: { zone: (typeof ZONES
 
       {/* perimeter walls (low cutaway) */}
       <group position={[0, 0, 0]}>
-        <mesh position={[-zone.w / 2, 0.55, 0]} castShadow receiveShadow><boxGeometry args={[0.1, 1.1, zone.d]} /><meshStandardMaterial {...mats.wall} color={wallCol} roughness={0.95} /></mesh>
-        <mesh position={[zone.w / 2, 0.55, 0]} castShadow receiveShadow><boxGeometry args={[0.1, 1.1, zone.d]} /><meshStandardMaterial {...mats.wall} color={wallCol} roughness={0.95} /></mesh>
-        <mesh position={[0, 0.55, -zone.d / 2]} castShadow receiveShadow><boxGeometry args={[zone.w, 1.1, 0.1]} /><meshStandardMaterial {...mats.wall} color={wallCol} roughness={0.95} /></mesh>
+        <mesh position={[-zone.w / 2, 0.42, 0]} castShadow receiveShadow><boxGeometry args={[0.06, 0.84, zone.d]} /><meshStandardMaterial {...mats.wall} color={wallCol} roughness={0.95} /></mesh>
+        <mesh position={[zone.w / 2, 0.42, 0]} castShadow receiveShadow><boxGeometry args={[0.06, 0.84, zone.d]} /><meshStandardMaterial {...mats.wall} color={wallCol} roughness={0.95} /></mesh>
+        <mesh position={[0, 0.42, -zone.d / 2]} castShadow receiveShadow><boxGeometry args={[zone.w, 0.84, 0.06]} /><meshStandardMaterial {...mats.wall} color={wallCol} roughness={0.95} /></mesh>
         {open ? (
           <group>
             {[-1.4, 0, 1.4].map((x, i) => (
-              <mesh key={i} position={[x, 0.55, zone.d / 2]} castShadow><boxGeometry args={[0.08, 1.1, 0.08]} /><meshStandardMaterial color={cutCol} roughness={0.8} /></mesh>
+              <mesh key={i} position={[x, 0.42, zone.d / 2]} castShadow><boxGeometry args={[0.05, 0.84, 0.05]} /><meshStandardMaterial color={cutCol} roughness={0.8} /></mesh>
             ))}
-            <mesh position={[0, 1.08, zone.d / 2]}><boxGeometry args={[zone.w, 0.06, 0.08]} /><meshStandardMaterial color={cutCol} roughness={0.8} /></mesh>
+            <mesh position={[0, 0.86, zone.d / 2]}><boxGeometry args={[zone.w, 0.05, 0.06]} /><meshStandardMaterial color={cutCol} roughness={0.8} /></mesh>
             {[-1.2, -0.4, 0.4, 1.2].map((x, i) => (
-              <mesh key={`s${i}`} position={[x, 1.05, zone.d / 2 - 0.1]} rotation={[0, 0, 0]}><boxGeometry args={[0.16, 0.04, 1.4]} /><meshStandardMaterial color={cutCol} roughness={0.85} /></mesh>
+              <mesh key={`s${i}`} position={[x, 0.84, zone.d / 2 - 0.1]}><boxGeometry args={[0.14, 0.035, 1.4]} /><meshStandardMaterial color={cutCol} roughness={0.85} /></mesh>
             ))}
           </group>
         ) : (
-          <mesh position={[0, 0.55, zone.d / 2]} castShadow receiveShadow><boxGeometry args={[zone.w, 1.1, 0.1]} /><meshStandardMaterial {...mats.wall} color={wallCol} roughness={0.95} /></mesh>
+          <mesh position={[0, 0.42, zone.d / 2]} castShadow receiveShadow><boxGeometry args={[zone.w, 0.84, 0.06]} /><meshStandardMaterial {...mats.wall} color={wallCol} roughness={0.95} /></mesh>
         )}
         {/* cut edge caps */}
         {[[-zone.w / 2, 0], [zone.w / 2, 0]].map(([x], i) => (
-          <mesh key={`c${i}`} position={[x, 1.105, 0]}><boxGeometry args={[0.12, 0.012, zone.d]} /><meshStandardMaterial color={cutCol} roughness={0.7} /></mesh>
+          <mesh key={`c${i}`} position={[x, 0.845, 0]}><boxGeometry args={[0.08, 0.014, zone.d]} /><meshStandardMaterial color={cutCol} roughness={0.7} /></mesh>
         ))}
-        <mesh position={[0, 1.105, -zone.d / 2]}><boxGeometry args={[zone.w, 0.012, 0.12]} /><meshStandardMaterial color={cutCol} roughness={0.7} /></mesh>
+        <mesh position={[0, 0.845, -zone.d / 2]}><boxGeometry args={[zone.w, 0.014, 0.08]} /><meshStandardMaterial color={cutCol} roughness={0.7} /></mesh>
       </group>
 
       {/* ceiling light fitting + pool */}
-      <group position={[0, 1.02, 0]}>
+      <group position={[0, 0.8, 0]}>
         <mesh rotation={[Math.PI / 2, 0, 0]}>
           <circleGeometry args={[0.14, 20]} />
           <meshStandardMaterial ref={lampMat} color="#241B12" emissive="#FFD9A8" emissiveIntensity={0.1} toneMapped={false} />
@@ -174,7 +176,11 @@ function Zone({ zone, level, mats, theme, focus, onZone }: { zone: (typeof ZONES
         <planeGeometry args={[1, 1]} />
         <meshBasicMaterial ref={pool} map={glow} transparent opacity={0} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
       </mesh>
-      <pointLight ref={light} position={[0, 0.95, 0]} color="#FFC98A" intensity={0} distance={5.5} decay={2} />
+      <mesh position={[0, 0.42, 0]}>
+        <coneGeometry args={[Math.min(zone.w, zone.d) * 0.34, 0.78, 20, 1, true]} />
+        <meshBasicMaterial color="#FFD9A8" transparent opacity={0} blending={THREE.AdditiveBlending} side={THREE.DoubleSide} depthWrite={false} toneMapped={false} ref={(m) => { shafts.current = m as THREE.MeshBasicMaterial; }} />
+      </mesh>
+      <pointLight ref={light} position={[0, 0.7, 0]} color="#FFC98A" intensity={0} distance={6} decay={2} />
 
       <Furniture id={zone.id} mats={mats} level={level} />
     </group>
@@ -231,8 +237,19 @@ function Furniture({ id, mats, level }: { id: RoomId; mats: Mats; level: number 
   }
   return (
     <group>
-      <RoundedBox args={[1.6, 0.14, 0.7]} radius={0.05} smoothness={3} position={[0, 0.32, 0.5]} castShadow><meshStandardMaterial {...mats.fabric} color="#7E7462" roughness={1} /></RoundedBox>
-      <RoundedBox args={[1.6, 0.42, 0.12]} radius={0.05} smoothness={3} position={[0, 0.56, 0.2]} rotation={[-0.3, 0, 0]} castShadow><meshStandardMaterial {...mats.fabric} color="#7E7462" roughness={1} /></RoundedBox>
+      <RoundedBox args={[1.1, 0.06, 0.7]} radius={0.02} smoothness={3} position={[0, 0.4, 0.5]} castShadow><meshStandardMaterial {...mats.wood} color="#8A6A46" roughness={0.6} /></RoundedBox>
+      {[[-0.45, 0.2], [0.45, 0.2], [-0.45, 0.8], [0.45, 0.8]].map(([x, z], i) => (
+        <mesh key={i} position={[x, 0.2, z]}><cylinderGeometry args={[0.02, 0.02, 0.4, 8]} /><meshStandardMaterial color="#3A2F24" roughness={0.6} /></mesh>
+      ))}
+      {[[-0.95, 0.5, 0], [0.95, 0.5, 0], [0, 1.1, 3.14]].map(([x, z, r], i) => (
+        <group key={`ch${i}`} position={[x, 0, z]} rotation={[0, r, 0]}>
+          <RoundedBox args={[0.42, 0.05, 0.42]} radius={0.02} smoothness={2} position={[0, 0.24, 0]} castShadow><meshStandardMaterial {...mats.wood} color="#8A6A46" roughness={0.6} /></RoundedBox>
+          <RoundedBox args={[0.42, 0.38, 0.05]} radius={0.02} smoothness={2} position={[0, 0.42, -0.19]} castShadow><meshStandardMaterial {...mats.wood} color="#8A6A46" roughness={0.6} /></RoundedBox>
+          {[[-0.17, -0.17], [0.17, -0.17], [-0.17, 0.17], [0.17, 0.17]].map(([lx, lz], j) => (
+            <mesh key={j} position={[lx, 0.11, lz]}><cylinderGeometry args={[0.012, 0.012, 0.22, 6]} /><meshStandardMaterial color="#3A2F24" /></mesh>
+          ))}
+        </group>
+      ))}
       {[[-1.5, -0.9], [1.5, -0.9]].map(([x, z], i) => (
         <mesh key={i} position={[x, 0.3, z]} castShadow><cylinderGeometry args={[0.22, 0.18, 0.6, 14]} /><meshStandardMaterial color="#6E5B48" roughness={0.9} /></mesh>
       ))}
@@ -247,27 +264,27 @@ function Furniture({ id, mats, level }: { id: RoomId; mats: Mats; level: number 
 }
 
 const CAM_POS = new THREE.CatmullRomCurve3([
-  new THREE.Vector3(10.4, 3.6, 12.6),
-  new THREE.Vector3(6.2, 2.5, 8.0),
-  new THREE.Vector3(2.6, 1.75, 4.4),
-  new THREE.Vector3(-0.4, 1.6, 1.2),
-  new THREE.Vector3(-2.2, 1.55, 0.4),
-  new THREE.Vector3(-2.6, 1.55, 2.8),
-  new THREE.Vector3(1.4, 1.7, 3.6),
-  new THREE.Vector3(6.6, 3.4, 7.2),
-  new THREE.Vector3(10.2, 5.6, 12.2),
-], false, 'catmullrom', 0.35);
+  new THREE.Vector3(7.6, 4.4, 9.8),
+  new THREE.Vector3(6.0, 4.6, 7.8),
+  new THREE.Vector3(4.4, 4.7, 6.2),
+  new THREE.Vector3(2.2, 4.7, 4.6),
+  new THREE.Vector3(-1.2, 4.6, 4.0),
+  new THREE.Vector3(-3.4, 4.6, 4.4),
+  new THREE.Vector3(-1.0, 4.7, 5.6),
+  new THREE.Vector3(4.6, 4.6, 7.2),
+  new THREE.Vector3(7.8, 5.2, 10.4),
+], false, 'catmullrom', 0.4);
 const CAM_TGT = new THREE.CatmullRomCurve3([
-  new THREE.Vector3(0, 1.0, 0),
-  new THREE.Vector3(1.6, 1.0, 1.4),
-  new THREE.Vector3(1.4, 0.9, 0.2),
-  new THREE.Vector3(-1.0, 0.8, -1.2),
-  new THREE.Vector3(-2.4, 0.7, -1.4),
-  new THREE.Vector3(-2.2, 0.7, 1.8),
-  new THREE.Vector3(2.4, 0.7, 1.6),
-  new THREE.Vector3(0.5, 0.8, 0.5),
-  new THREE.Vector3(0, 0.8, 0),
-], false, 'catmullrom', 0.35);
+  new THREE.Vector3(0, 0.7, 0),
+  new THREE.Vector3(1.6, 0.6, 0.6),
+  new THREE.Vector3(1.6, 0.5, -0.6),
+  new THREE.Vector3(-0.6, 0.4, -1.6),
+  new THREE.Vector3(-2.4, 0.4, -1.2),
+  new THREE.Vector3(-2.4, 0.4, 1.4),
+  new THREE.Vector3(1.6, 0.4, 1.6),
+  new THREE.Vector3(0.4, 0.5, 0.4),
+  new THREE.Vector3(0, 0.6, 0),
+], false, 'catmullrom', 0.4);
 
 function CameraPath({ progress }: { progress: React.RefObject<number> }) {
   const { camera } = useThree();
@@ -283,8 +300,21 @@ function CameraPath({ progress }: { progress: React.RefObject<number> }) {
   return null;
 }
 
+const shadowTexture = () => {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d') as CanvasRenderingContext2D;
+  const g = ctx.createRadialGradient(128, 128, 40, 128, 128, 126);
+  g.addColorStop(0, 'rgba(0,0,0,0.55)');
+  g.addColorStop(0.6, 'rgba(0,0,0,0.18)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+};
+
 function House({ scene, v, lowPower, theme, focus, onZone, lit }: { scene: SceneId; v: React.RefObject<AnimValues>; lowPower: boolean; theme: Theme; focus: RoomId; onZone?: (r: RoomId) => void; lit: Record<RoomId, number> }) {
   const mats = useRoomTextures();
+  const shadowTex = useMemo(shadowTexture, []);
   const s = scenes[scene];
   const ambient = useRef<THREE.AmbientLight>(null);
   const sun = useRef<THREE.DirectionalLight>(null);
@@ -297,7 +327,7 @@ function House({ scene, v, lowPower, theme, focus, onZone, lit }: { scene: Scene
   useFrame((_, dt) => {
     const d = Math.min(dt, 0.05);
     const day = v.current?.day ?? 0;
-    if (ambient.current) ambient.current.intensity = damp(ambient.current.intensity, (theme === 'light' ? 0.5 : 0.12) + day * 0.5, 3, d);
+    if (ambient.current) ambient.current.intensity = damp(ambient.current.intensity, (theme === 'light' ? 0.85 : 0.34) + day * 0.5, 3, d);
     if (sun.current) {
       sun.current.intensity = damp(sun.current.intensity, day * 2.4, 3, d);
       sun.current.color.lerp(sunCol, Math.min(1, d * 3));
@@ -307,7 +337,8 @@ function House({ scene, v, lowPower, theme, focus, onZone, lit }: { scene: Scene
   return (
     <>
       <ambientLight ref={ambient} intensity={0.4} />
-      <hemisphereLight args={[s.sky2, theme === 'light' ? '#9A8A74' : '#221B16', theme === 'light' ? 0.8 : 0.5]} />
+      <hemisphereLight args={[s.sky2, theme === 'light' ? '#B8AC98' : '#3A322A', theme === 'light' ? 1.15 : 0.8]} />
+      <directionalLight position={[7, 6, 9]} intensity={theme === 'light' ? 0.75 : 0.45} color={theme === 'light' ? '#FFFFFF' : '#FFE3C4'} />
       <directionalLight
         ref={sun}
         position={[6, 9, 5]}
@@ -325,7 +356,15 @@ function House({ scene, v, lowPower, theme, focus, onZone, lit }: { scene: Scene
         shadow-camera-far={30}
         shadow-bias={-0.0012}
       />
-      <spotLight position={[-7, 7, -6]} angle={0.7} penumbra={1} intensity={theme === 'light' ? 12 : 26} color={theme === 'light' ? '#FFF3E0' : '#8FA6C8'} distance={30} />
+      <spotLight position={[-7, 7, -6]} angle={0.7} penumbra={1} intensity={theme === 'light' ? 10 : 20} color={theme === 'light' ? '#FFF6E8' : '#A9BEE0'} distance={30} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.4, 0]}>
+        <planeGeometry args={[16, 14]} />
+        <meshBasicMaterial color={theme === 'light' ? '#E6E1D6' : '#0E0D1A'} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.39, 0]} scale={[13, 11, 1]}>
+        <planeGeometry args={[1, 1]} />
+        <meshBasicMaterial map={shadowTex} transparent opacity={0.55} depthWrite={false} color="#000000" />
+      </mesh>
       {/* plinth */}
       <RoundedBox args={[9.0, 0.34, 7.6]} radius={0.03} smoothness={2} position={[0, -0.18, 0]} receiveShadow>
         <meshStandardMaterial color={theme === 'light' ? '#D8CFBE' : '#141322'} roughness={0.85} />

@@ -53,6 +53,7 @@ const ar = {
         'وبرّه تاني: البيت كله نوّر، والنظام اتسلّح.',
       ],
       end: 'خلاص، البيت في إيدك — لفّه واسأل أي أوضة.',
+      labels: { house: 'البيت من برّه', gate: 'البوابة', entrance: 'المدخل' },
     },
     parts: {
       lampOff: 'اللمبة مطفية.', lampOn: 'اللمبة شغالة.',
@@ -185,6 +186,7 @@ const en: typeof ar = {
         'Back outside: the whole house lit, the system armed.',
       ],
       end: 'Yours now. Orbit it and ask any room.',
+      labels: { house: 'The house, outside', gate: 'The gate', entrance: 'The entrance' },
     },
     parts: {
       lampOff: 'Lamp off.', lampOn: 'Lamp on.',
