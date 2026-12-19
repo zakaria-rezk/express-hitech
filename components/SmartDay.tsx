@@ -32,6 +32,15 @@ function clock(t: number, locale: Locale) {
   return `${h}:${mm} ${h24 < 12 ? 'am' : 'pm'}`;
 }
 
+// ticks carry the hour only: six full times do not fit a phone track
+function hourTick(t: number, locale: Locale) {
+  const total = 6 * 60 + t * 17.5 * 60;
+  const h24 = Math.min(23, Math.floor(total / 60));
+  const h = h24 % 12 === 0 ? 12 : h24 % 12;
+  if (locale === 'ar') return `${arNum(h)}${h24 < 12 ? 'ص' : 'م'}`;
+  return `${h}${h24 < 12 ? 'am' : 'pm'}`;
+}
+
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 
 function sample(t: number): Grade {
@@ -149,7 +158,7 @@ export default function SmartDay({ locale }: { locale: Locale }) {
                   onClick={() => setT(s.t)}
                 >
                   <span className="sd-tick-dot" aria-hidden="true" />
-                  <span className="sd-tick-t">{clock(s.t, locale)}</span>
+                  <span className="sd-tick-t">{hourTick(s.t, locale)}</span>
                 </button>
               ))}
             </div>
