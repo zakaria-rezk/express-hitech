@@ -138,10 +138,16 @@ html[lang="ar"] .in-k{letter-spacing:0;text-transform:none;font-size:.72rem}
 .rm-d{font-size:.83rem;color:var(--bone-2);margin-block-start:.3rem;line-height:1.6}
 
 .rm-dusk img{filter:brightness(.58) saturate(1.12) contrast(1.03) sepia(.2)}
-.rm-dusk .rm-tint{background:linear-gradient(255deg,rgba(20,34,78,.62) 0%,rgba(38,44,80,.22) 42%,rgba(255,146,52,.34) 100%);mix-blend-mode:soft-light}
+.rm-dusk .rm-tint{background:linear-gradient(255deg,rgba(30,38,74,.34) 0%,rgba(48,44,72,.12) 45%,rgba(255,146,52,.3) 100%);mix-blend-mode:soft-light}
+/* the glass goes dark before the room does, which is what makes it read as evening */
+.rm-dusk .rm-tint::before{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(56% 78% at 84% 44%,rgba(13,20,50,.82),rgba(13,20,50,.34) 56%,transparent 80%);
+  mix-blend-mode:multiply
+}
 .rm-dusk .rm-tint::after{
   content:"";position:absolute;inset:0;
-  background:radial-gradient(26% 24% at 50% 16%,rgba(255,214,160,.72),transparent 74%),radial-gradient(14% 20% at 34% 52%,rgba(255,200,140,.5),transparent 78%);
+  background:radial-gradient(24% 22% at 51% 15%,rgba(255,216,164,.85),transparent 76%),radial-gradient(13% 18% at 47% 52%,rgba(255,200,140,.6),transparent 80%),radial-gradient(10% 16% at 4% 50%,rgba(255,196,130,.5),transparent 82%);
   mix-blend-mode:screen
 }
 .rm-morning img{filter:brightness(1.05) saturate(1.02)}
