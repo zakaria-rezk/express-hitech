@@ -137,28 +137,22 @@ html[lang="ar"] .in-k{letter-spacing:0;text-transform:none;font-size:.72rem}
 .rm-t{font-family:var(--font-display),Georgia,serif;font-weight:400;font-size:1.02rem;margin-block-start:.65rem;color:var(--bone)}
 .rm-d{font-size:.83rem;color:var(--bone-2);margin-block-start:.3rem;line-height:1.6}
 
+.rm-tint2,.rm-glow{position:absolute;inset:0;pointer-events:none}
+
+/* 6:30 pm: the glass goes dark before the room does, and the lamps are already on */
 .rm-dusk img{filter:brightness(.58) saturate(1.12) contrast(1.03) sepia(.2)}
-.rm-dusk .rm-tint{background:linear-gradient(255deg,rgba(30,38,74,.34) 0%,rgba(48,44,72,.12) 45%,rgba(255,146,52,.3) 100%);mix-blend-mode:soft-light}
-/* the glass goes dark before the room does, which is what makes it read as evening */
-.rm-dusk .rm-tint::before{
-  content:"";position:absolute;inset:0;
-  background:radial-gradient(56% 78% at 84% 44%,rgba(13,20,50,.82),rgba(13,20,50,.34) 56%,transparent 80%);
-  mix-blend-mode:multiply
-}
-.rm-dusk .rm-tint::after{
-  content:"";position:absolute;inset:0;
-  background:radial-gradient(24% 22% at 51% 15%,rgba(255,216,164,.85),transparent 76%),radial-gradient(13% 18% at 47% 52%,rgba(255,200,140,.6),transparent 80%),radial-gradient(10% 16% at 4% 50%,rgba(255,196,130,.5),transparent 82%);
-  mix-blend-mode:screen
-}
+.rm-dusk .rm-tint{background:linear-gradient(255deg,rgba(44,54,96,.3) 0%,rgba(70,54,64,.1) 45%,rgba(255,146,52,.28) 100%);mix-blend-mode:soft-light}
+.rm-dusk .rm-tint2{background:radial-gradient(58% 82% at 85% 45%,rgba(9,15,40,.66),rgba(9,15,40,.26) 58%,transparent 82%)}
+.rm-dusk .rm-glow{background:radial-gradient(24% 22% at 51% 15%,rgba(255,216,164,.82),transparent 76%),radial-gradient(13% 18% at 47% 52%,rgba(255,200,140,.58),transparent 80%),radial-gradient(11% 17% at 4% 50%,rgba(255,196,130,.46),transparent 82%);mix-blend-mode:screen}
+
 .rm-morning img{filter:brightness(1.05) saturate(1.02)}
 .rm-morning .rm-tint{background:linear-gradient(180deg,rgba(255,244,220,.16),transparent 60%);mix-blend-mode:screen}
+
+/* 11:30 pm: one reading lamp, everything else down */
 .rm-night img{filter:brightness(.6) saturate(.96) contrast(1.02)}
 .rm-night .rm-tint{background:linear-gradient(180deg,rgba(16,26,64,.34),rgba(3,5,16,.44));mix-blend-mode:multiply}
-.rm-night .rm-tint::after{
-  content:"";position:absolute;inset:0;
-  background:radial-gradient(24% 20% at 47% 50%,rgba(255,206,140,.8),rgba(255,170,90,.22) 55%,transparent 80%);
-  mix-blend-mode:screen
-}
+.rm-night .rm-glow{background:radial-gradient(26% 22% at 47% 50%,rgba(255,206,140,.85),rgba(255,170,90,.24) 56%,transparent 82%);mix-blend-mode:screen}
+
 .rm-late img{filter:brightness(.96) saturate(1.04)}
 .rm-late .rm-tint{background:linear-gradient(180deg,rgba(255,170,90,.12),transparent 60%);mix-blend-mode:screen}
 

@@ -60,6 +60,8 @@ export function Rooms({ locale }: { locale: Locale }) {
               <figure className="rm-fig">
                 <img src={ROOM_PHOTOS[i].src} alt="" loading="lazy" decoding="async" />
                 <span className="rm-tint" aria-hidden="true" />
+                <span className="rm-tint2" aria-hidden="true" />
+                <span className="rm-glow" aria-hidden="true" />
                 <figcaption className="rm-time">{c.time}</figcaption>
               </figure>
               <h3 className="rm-t">{c.t}</h3>
