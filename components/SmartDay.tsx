@@ -9,10 +9,10 @@ type Grade = { t: number; b: number; c: number; s: number; sep: number; warm: nu
 // and the lamps that are already in the photograph are lifted in place.
 const GRADE: Grade[] = [
   { t: 0.0, b: 0.72, c: 1.03, s: 0.82, sep: 0.02, warm: 0.0, cool: 0.3, night: 0.26, lamp: 0.0 },
-  { t: 0.18, b: 1.05, c: 1.0, s: 1.0, sep: 0.0, warm: 0.05, cool: 0.0, night: 0.0, lamp: 0.0 },
-  { t: 0.42, b: 1.07, c: 1.02, s: 0.95, sep: 0.0, warm: 0.0, cool: 0.03, night: 0.0, lamp: 0.0 },
-  { t: 0.7, b: 0.8, c: 1.05, s: 1.06, sep: 0.07, warm: 0.38, cool: 0.0, night: 0.14, lamp: 0.62 },
-  { t: 0.87, b: 0.5, c: 1.08, s: 1.0, sep: 0.04, warm: 0.2, cool: 0.0, night: 0.55, lamp: 0.34 },
+  { t: 0.142857, b: 1.05, c: 1.0, s: 1.0, sep: 0.0, warm: 0.05, cool: 0.0, night: 0.0, lamp: 0.0 },
+  { t: 0.4, b: 1.07, c: 1.02, s: 0.95, sep: 0.0, warm: 0.0, cool: 0.03, night: 0.0, lamp: 0.0 },
+  { t: 0.714286, b: 0.8, c: 1.05, s: 1.06, sep: 0.07, warm: 0.38, cool: 0.0, night: 0.14, lamp: 0.62 },
+  { t: 0.857143, b: 0.5, c: 1.08, s: 1.0, sep: 0.04, warm: 0.2, cool: 0.0, night: 0.55, lamp: 0.34 },
   { t: 1.0, b: 0.3, c: 1.12, s: 0.86, sep: 0.0, warm: 0.08, cool: 0.2, night: 0.78, lamp: 0.13 },
 ];
 
