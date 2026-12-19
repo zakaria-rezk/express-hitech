@@ -93,7 +93,7 @@ html[lang="ar"] .sd-log-label{letter-spacing:0;text-transform:none;font-size:.8r
     background:var(--navy-900);padding-block-end:.2rem;
     border-block-end:1px solid var(--rule)
   }
-  .sd-box{aspect-ratio:auto;height:44vh;min-height:210px;border:0;border-radius:0;margin-inline:calc(var(--gutter) * -1)}
+  .sd-box{aspect-ratio:auto;height:44vh;min-height:210px;border:0;border-radius:0;margin-inline:calc(var(--gutter) * -1);width:calc(100% + var(--gutter) * 2)}
   .sd-photo{
     inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);
     width:max(100%, calc(44vh * 1.4981));aspect-ratio:1600/1068;height:auto
